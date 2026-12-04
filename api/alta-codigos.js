@@ -132,11 +132,17 @@ module.exports = async function handler(req, res) {
         error: "Evaluación no válida (use clave de 6 letras)"
       });
     }
-    // ADPLAY (evaluación-juego): solo Profesional
-    if (evaluacion === "ADPLAY" && ambito !== "PRO") {
+    // ADPLAY (evaluación-juego) y MATCHE (Match Ver 3): solo Profesional
+    if ((evaluacion === "ADPLAY" || evaluacion === "MATCHE") && ambito !== "PRO") {
       return res.status(400).json({
         ok: false,
-        error: "ADPLAY solo admite ámbito PRO (Profesional). Use PRO-ADPLAY-XXXX o PRO-ADPLAY-EN-XXXX."
+        error:
+          evaluacion +
+          " solo admite ámbito PRO (Profesional). Use PRO-" +
+          evaluacion +
+          "-XXXX o PRO-" +
+          evaluacion +
+          "-EN-XXXX."
       });
     }
     if (!institucion) {

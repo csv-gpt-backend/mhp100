@@ -118,7 +118,7 @@
             <option value="SOCIES">SOCIES — Socioemocional Escolar</option>
             <option value="LIDERA">LIDERA — Liderazgo</option>
             <option value="HABITO">HABITO — Hábitos</option>
-            <option value="MATCHE">MATCHE — Match Ver 3 (Capas + E11–E16 en sombra)</option>
+            <option value="MATCHE">MATCHE — Match Ver 3 (solo PRO · Capas + E11–E16 en sombra)</option>
             <option value="ADPLAY">ADPLAY — Adalygn Play (evaluación-juego · solo PRO)</option>
             <option value="APREND">APREND — Aprendizaje</option>
             <option value="VOCACI">VOCACI — Vocacional</option>
@@ -360,15 +360,16 @@
     }
   }
 
-  function sincronizarAmbitoAdplay(){
+  function sincronizarAmbitoSoloPro(){
     const evalEl = document.getElementById("evaluacion");
     const ambitoEl = document.getElementById("ambito");
     const escOpt = Array.from(ambitoEl.options).find(function (o) { return o.value === "ESC"; });
-    const soloPro = evalEl.value === "ADPLAY";
+    const key = evalEl.value;
+    const soloPro = key === "ADPLAY" || key === "MATCHE";
     if (soloPro) {
       ambitoEl.value = "PRO";
       if (escOpt) escOpt.disabled = true;
-      ambitoEl.title = "ADPLAY solo admite Profesional (PRO)";
+      ambitoEl.title = key + " solo admite Profesional (PRO)";
     } else {
       if (escOpt) escOpt.disabled = false;
       ambitoEl.title = "";
@@ -376,7 +377,7 @@
   }
 
   function actualizarPreview(){
-    sincronizarAmbitoAdplay();
+    sincronizarAmbitoSoloPro();
     document.getElementById("preview").textContent =
       "Vista previa: " +
       document.getElementById("ambito").value + "-" +
@@ -424,10 +425,10 @@
     msg.textContent = "";
     msg.className = "msg";
 
-    sincronizarAmbitoAdplay();
+    sincronizarAmbitoSoloPro();
     const evalKey = document.getElementById("evaluacion").value;
     const payload = {
-      ambito: evalKey === "ADPLAY" ? "PRO" : document.getElementById("ambito").value,
+      ambito: (evalKey === "ADPLAY" || evalKey === "MATCHE") ? "PRO" : document.getElementById("ambito").value,
       evaluacion: evalKey,
       idioma: document.getElementById("idioma").value,
       institucion: valorCampo("institucionSel", "institucionNuevo"),
