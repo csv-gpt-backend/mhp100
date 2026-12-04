@@ -122,7 +122,7 @@
             <option value="MATCH">MATCH — Match (compatibilidad socios)</option>
             <option value="MATCHC">MATCHC — Match Capas (alineación + complemento)</option>
             <option value="MATCHE">MATCHE — Match Ver 3 (Capas + E11–E16 en sombra)</option>
-            <option value="ADPLAY">ADPLAY — Adalygn Play (evaluación-juego)</option>
+            <option value="ADPLAY">ADPLAY — Adalygn Play (evaluación-juego · solo PRO)</option>
             <option value="APREND">APREND — Aprendizaje</option>
             <option value="VOCACI">VOCACI — Vocacional</option>
           </select>
@@ -363,7 +363,23 @@
     }
   }
 
+  function sincronizarAmbitoAdplay(){
+    const evalEl = document.getElementById("evaluacion");
+    const ambitoEl = document.getElementById("ambito");
+    const escOpt = Array.from(ambitoEl.options).find(function (o) { return o.value === "ESC"; });
+    const soloPro = evalEl.value === "ADPLAY";
+    if (soloPro) {
+      ambitoEl.value = "PRO";
+      if (escOpt) escOpt.disabled = true;
+      ambitoEl.title = "ADPLAY solo admite Profesional (PRO)";
+    } else {
+      if (escOpt) escOpt.disabled = false;
+      ambitoEl.title = "";
+    }
+  }
+
   function actualizarPreview(){
+    sincronizarAmbitoAdplay();
     document.getElementById("preview").textContent =
       "Vista previa: " +
       document.getElementById("ambito").value + "-" +
@@ -411,9 +427,11 @@
     msg.textContent = "";
     msg.className = "msg";
 
+    sincronizarAmbitoAdplay();
+    const evalKey = document.getElementById("evaluacion").value;
     const payload = {
-      ambito: document.getElementById("ambito").value,
-      evaluacion: document.getElementById("evaluacion").value,
+      ambito: evalKey === "ADPLAY" ? "PRO" : document.getElementById("ambito").value,
+      evaluacion: evalKey,
       idioma: document.getElementById("idioma").value,
       institucion: valorCampo("institucionSel", "institucionNuevo"),
       pais: valorCampo("paisSel", "paisNuevo"),
