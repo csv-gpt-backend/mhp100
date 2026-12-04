@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta name="google" content="notranslate">
+  <meta charset="utf-8">
+  <title>ADALYGN — Founders Match</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{
+      --ink:#0f172a;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --primary:#F97316;
+      --primary-dark:#ea580c;
+      --accent:#2563eb;
+      --danger:#dc2626;
+    }
+    *{box-sizing:border-box;}
+    html,body{
+      margin:0; padding:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+      background:transparent; color:var(--ink); min-height:100%;
+    }
+    html{
+      background-color:#f1f4f9;
+      background-image:
+        linear-gradient(180deg, rgba(248,250,252,0.48), rgba(241,244,249,0.52)),
+        url("assets/hero-psicometrico-moderno.png");
+      background-size:cover;
+      background-position:center 52%;
+      background-repeat:no-repeat;
+      background-attachment:fixed;
+    }
+    body{ display:flex; flex-direction:column; align-items:stretch; background:transparent; }
+    .page{ width:100%; max-width:1100px; margin:0 auto; padding:0 16px 24px; }
+    .page-intro{ text-align:center; margin:2px auto 8px; }
+    .page-intro .site-brand{
+      display:flex; justify-content:center; margin:0 auto 6px; text-decoration:none;
+    }
+    .page-intro .site-brand img{
+      height:7.2rem; width:auto; max-width:min(82vw, 22rem);
+      display:block; object-fit:contain;
+      filter:drop-shadow(0 2px 6px rgba(15,23,42,0.22));
+    }
+    .page-intro h1{
+      margin:0; font-size:40px; font-weight:800;
+      letter-spacing:-0.02em; color:#0f172a;
+    }
+    .page-intro p{
+      margin:4px auto 0; max-width:680px;
+      font-size:15px; line-height:1.45; color:#0f172a; font-weight:600;
+    }
+    @media (max-width:640px){
+      .page-intro .site-brand img{ height:5.6rem; max-width:88vw; }
+      .page-intro h1{ font-size:32px; }
+    }
+    .card{
+      background:rgba(255,255,255,0.5);
+      border-radius:22px;
+      border:1px solid rgba(148,163,184,0.4);
+      box-shadow:0 24px 60px rgba(15,23,42,0.10);
+      padding:22px 22px 20px;
+      margin:0 auto; max-width:960px;
+    }
+    .card-subtitle{
+      margin:2px 0 12px; text-align:left; padding-left:0.5em;
+      font-size:16px; font-weight:600; line-height:1.3; color:#334155;
+    }
+    .login-block{
+      border-radius:14px;
+      background:rgba(255,255,255,0.55);
+      border:1px dashed var(--line);
+      padding:10px 12px 12px;
+      margin-bottom:14px;
+      display:flex; flex-wrap:wrap; gap:8px 12px; align-items:flex-start;
+    }
+    .login-left{ flex:1 1 210px; min-width:0; }
+    .login-right{
+      flex:0 0 200px; display:flex; flex-direction:column;
+      align-items:stretch; align-self:flex-start; padding-top:24px;
+    }
+    .login-right .btn{ height:40px; padding:0 14px; }
+    .login-label{
+      font-size:12px; font-weight:600; margin:0 0 6px; line-height:18px; min-height:18px;
+    }
+    .login-hint{
+      flex:1 0 100%; font-size:11px; font-weight:700; color:#0f172a; margin-top:2px;
+    }
+    input[type="password"]{
+      width:100%; height:40px; padding:0 14px; font-size:13px;
+      border-radius:999px; border:1px solid #cbd5f5; background:#fff; outline:none;
+    }
+    input[type="password"]:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(37,99,235,0.18);
+    }
+    .btn{
+      padding:8px 12px; font-size:13px; font-weight:700; border-radius:999px; border:none;
+      cursor:pointer; background:var(--primary); color:#fff;
+      box-shadow:0 10px 18px rgba(249,115,22,0.28);
+    }
+    .btn:hover{ background:var(--primary-dark); }
+    .btn-logout{
+      background:linear-gradient(180deg,#ef4444 0%,#dc2626 100%);
+      color:#fff; border:2px solid #b91c1c; font-weight:800; font-size:12px;
+      padding:8px 14px; border-radius:999px;
+      box-shadow:0 8px 22px rgba(220,38,38,0.38);
+    }
+    .session-bar-top{ display:none; margin:0 0 12px; text-align:right; }
+    .msg{ font-size:12px; min-height:16px; margin-top:2px; }
+    .msg.err{ color:#dc2626; }
+    .msg.ok{ color:#16a34a; }
+    .menu{ margin-top:10px; display:none; }
+    .catalog{ display:flex; flex-direction:column; gap:14px; }
+    .catalog-section{
+      border-top:1px solid rgba(229,231,235,0.9);
+      padding-top:12px; margin-top:6px;
+    }
+    .catalog-section:first-child{ border-top:none; padding-top:0; margin-top:0; }
+    .catalog-title{
+      margin:0 0 10px; font-size:13px; font-weight:900;
+      letter-spacing:.03em; text-transform:uppercase; color:#0b1220;
+    }
+    .menu-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+    @media (min-width:720px){ .menu-grid{ grid-template-columns:1fr 1fr; } }
+    .pane{
+      border-radius:16px; border:1px solid var(--line);
+      background:#f9fafb; padding:14px 14px 12px;
+    }
+    .pane h2{ margin:0; font-size:14px; font-weight:800; }
+    .pane-tag{
+      display:inline-block; margin-left:6px; padding:1px 8px; border-radius:999px;
+      font-size:10px; font-weight:600; background:#dcfce7; color:#166534; vertical-align:middle;
+    }
+    .pane-tag.alt{ background:#dbeafe; color:#1d4ed8; }
+    .pane p{ margin:6px 0 10px; font-size:12px; color:var(--muted); max-width:520px; }
+    .pane-button{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:8px 14px; border-radius:999px; border:none; cursor:pointer;
+      font-size:13px; font-weight:700; background:#16a34a; color:#fff;
+      text-decoration:none; box-shadow:0 10px 20px rgba(22,163,74,0.30);
+    }
+    .pane-button:hover{ background:#15803d; }
+    .btn-secondary{ background:#2563eb; box-shadow:0 10px 20px rgba(37,99,235,0.30); }
+    .btn-secondary:hover{ background:#1d4ed8; }
+    .footer{ text-align:center; font-size:11px; color:var(--muted); margin-top:18px; }
+    .site-home{
+      flex:1 0 100%; display:block; margin-top:12px; text-align:center;
+      font-size:13px; font-weight:800; color:#0f172a;
+      text-decoration:underline; text-underline-offset:3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="page-intro">
+      <a class="site-brand" href="index-adalygn-match.html" aria-label="ADALYGN">
+        <img src="assets/logo-adalygn-match.png" alt="ADALYGN">
+      </a>
+      <h1>Assessments</h1>
+      <p>ADALYGN portal — Founders Match assessment and individual report</p>
+    </div>
+
+    <main class="card">
+      <div class="session-bar-top" id="sessionBarTop">
+        <button class="btn btn-logout" id="btnSalir" type="button">Sign out</button>
+      </div>
+
+      <p id="introText" class="card-subtitle">
+        Enter the password assigned by the administrator.
+      </p>
+
+      <section id="loginBlock" class="login-block">
+        <div class="login-left">
+          <div class="login-label">Access password</div>
+          <input type="password" id="passInput" autocomplete="off" placeholder="••••••••">
+          <div id="msg" class="msg"></div>
+        </div>
+        <div class="login-right">
+          <button class="btn" id="btnEntrar" type="button">Validate password</button>
+        </div>
+        <div class="login-hint">
+          Restricted access. Type the password exactly. If you forgot it, contact the administrator.
+        </div>
+        <a class="site-home" href="https://adalygn.ai/en">Back to home</a>
+      </section>
+
+      <section id="menu" class="menu">
+        <div class="catalog">
+          <section class="catalog-section">
+            <h2 class="catalog-title">FOUNDERS MATCH — ENGLISH</h2>
+            <div class="menu-grid">
+              <article class="pane">
+                <h2>Assessment <span class="pane-tag">Participant</span></h2>
+                <p>Start the Founders Match assessment in English. You will need your assigned code (e.g. PRO-MATCHE-EN-AB12).</p>
+                <a href="evaluacion-match-ver3-en.html?portal=adalygn" class="pane-button">
+                  <span class="icon">▶</span>
+                  <span>Start assessment</span>
+                </a>
+              </article>
+              <article class="pane">
+                <h2>View report <span class="pane-tag alt">Individual</span></h2>
+                <p>Enter a completed assessment code to view the individual Founders Match report in English.</p>
+                <a href="reporte-match-individual-ver3-en.html?portal=adalygn" class="pane-button btn-secondary">
+                  <span class="icon">📊</span>
+                  <span>View report</span>
+                </a>
+              </article>
+            </div>
+          </section>
+
+          <section class="catalog-section">
+            <h2 class="catalog-title">ADALYGN SIMULATOR</h2>
+            <div class="menu-grid">
+              <article class="pane">
+                <h2>Adalygn Simulator <span class="pane-tag">Play</span></h2>
+                <p>Start the decision experience in English. You will need your assigned code (e.g. PRO-ADPLAY-EN-AB12).</p>
+                <a href="https://adalygn.ai/play/en" class="pane-button" target="_blank" rel="noopener noreferrer">
+                  <span class="icon">▶</span>
+                  <span>Start assessment</span>
+                </a>
+              </article>
+              <article class="pane">
+                <h2>View report <span class="pane-tag alt">Individual</span></h2>
+                <p>Simulator report — coming soon. Placeholder reserved for the individual report.</p>
+                <a href="#simulator-report-soon" class="pane-button btn-secondary" id="btnSimReport" aria-disabled="true">
+                  <span class="icon">📊</span>
+                  <span>View report</span>
+                </a>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer">ADALYGN assessment platform — Founders Match · institutional use</p>
+  </div>
+
+  <script>
+    (function () {
+      var ACCESS_KEY = "ADALYGN";
+      var STORAGE_KEY = "adalygn_match_portal_v1";
+      var passInput = document.getElementById("passInput");
+      var btnEntrar = document.getElementById("btnEntrar");
+      var btnSalir = document.getElementById("btnSalir");
+      var msg = document.getElementById("msg");
+      var loginBlock = document.getElementById("loginBlock");
+      var introText = document.getElementById("introText");
+      var menu = document.getElementById("menu");
+      var sessionBarTop = document.getElementById("sessionBarTop");
+
+      function hasSession() {
+        try { return sessionStorage.getItem(STORAGE_KEY) === "1"; } catch (e) { return false; }
+      }
+      function setSession(on) {
+        try {
+          if (on) {
+            sessionStorage.setItem(STORAGE_KEY, "1");
+            localStorage.setItem(STORAGE_KEY, "1");
+          } else {
+            sessionStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+      function showMenu() {
+        menu.style.display = "block";
+        sessionBarTop.style.display = "block";
+        loginBlock.style.display = "none";
+        introText.style.display = "none";
+      }
+      function hideMenu() {
+        menu.style.display = "none";
+        sessionBarTop.style.display = "none";
+        loginBlock.style.display = "flex";
+        introText.style.display = "block";
+      }
+      function checkPassword() {
+        var value = (passInput.value || "").trim();
+        if (!value) {
+          msg.textContent = "Enter the password.";
+          msg.className = "msg err";
+          hideMenu();
+          return;
+        }
+        if (value === ACCESS_KEY) {
+          setSession(true);
+          msg.textContent = "Access granted.";
+          msg.className = "msg ok";
+          showMenu();
+        } else {
+          setSession(false);
+          msg.textContent = "Incorrect password.";
+          msg.className = "msg err";
+          hideMenu();
+        }
+      }
+      function signOut() {
+        setSession(false);
+        passInput.value = "";
+        msg.textContent = "";
+        msg.className = "msg";
+        hideMenu();
+      }
+
+      btnEntrar.addEventListener("click", checkPassword);
+      passInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") checkPassword();
+      });
+      btnSalir.addEventListener("click", signOut);
+
+      var btnSimReport = document.getElementById("btnSimReport");
+      if (btnSimReport) {
+        btnSimReport.addEventListener("click", function (e) {
+          e.preventDefault();
+          alert("Simulator report — coming soon.");
+        });
+      }
+
+      if (hasSession()) {
+        msg.textContent = "Access active.";
+        msg.className = "msg ok";
+        showMenu();
+      } else {
+        hideMenu();
+      }
+    })();
+  </script>
+</body>
+</html>

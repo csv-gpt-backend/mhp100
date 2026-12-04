@@ -12,6 +12,7 @@ const EVAL_KEYS = new Set([
   "MATCH",
   "MATCHC",
   "MATCHE",
+  "ADPLAY",
   "APREND",
   "VOCACI"
 ]);

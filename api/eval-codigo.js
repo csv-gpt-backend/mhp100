@@ -11,6 +11,7 @@ const EVAL_CATALOG = [
   { key: "MATCH", label: "Match", labelEn: "Match", aliases: ["MATCHP", "ADMATCH", "COMPAT"] },
   { key: "MATCHC", label: "Match Capas", labelEn: "Match Layers", aliases: ["MATCHCAPAS", "ADMATCHC"] },
   { key: "MATCHE", label: "Match Ver 3", labelEn: "Match v3", aliases: ["MATCHV3", "ADMATCHE"] },
+  { key: "ADPLAY", label: "Adalygn Play", labelEn: "Adalygn Play", aliases: ["PLAY", "SIMUL", "ADALYGNPLAY"] },
   { key: "APREND", label: "Aprendizaje", labelEn: "Learning", aliases: ["APRENDIZAJE", "APREN", "APR"] },
   { key: "VOCACI", label: "Vocacional", labelEn: "Career", aliases: ["VOCACIONAL", "VOCAC", "VOC"] },
 ];
