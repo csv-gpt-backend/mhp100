@@ -9,8 +9,6 @@ const EVAL_KEYS = new Set([
   "SOCIES",
   "LIDERA",
   "HABITO",
-  "MATCH",
-  "MATCHC",
   "MATCHE",
   "ADPLAY",
   "APREND",
