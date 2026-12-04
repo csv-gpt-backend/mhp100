@@ -3,7 +3,6 @@ const { sql } = require("@vercel/postgres");
 const EVAL_KEYS = new Set([
   "INTELC",
   "INTEGR",
-  "SOCIOE",
   "SOCIV2",
   "SOCPEQ",
   "SOCIES",
