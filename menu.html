@@ -141,7 +141,7 @@
       color:#78350f;
       box-shadow:0 8px 22px rgba(120,53,15,.08);
     }
-    .aviso.is-on{display:block}
+    .aviso.is-on{display:block;margin-bottom:12px}
     .aviso strong{
       display:block;
       font-size:15px;
@@ -195,6 +195,12 @@
       <a id="avisoContactosLink" href="https://adalam.vercel.app/contactos?key=AdalamContactos2026" target="_blank" rel="noopener noreferrer">Ver solicitudes</a>
     </div>
 
+    <div id="avisoVisitas" class="aviso" role="status" aria-live="polite">
+      <strong id="avisoVisitasTitulo"></strong>
+      <p>Entra a visitas web para ver de dónde entraron. Este aviso sigue hasta que lo abras.</p>
+      <a id="avisoVisitasLink" href="https://adalam.vercel.app/visitas?key=AdalamContactos2026" target="_blank" rel="noopener noreferrer">Ver visitas</a>
+    </div>
+
     <nav aria-label="Accesos ADALAM">
       <a class="item" href="https://evaluacion-snowy.vercel.app/" target="_blank" rel="noopener noreferrer">
         <span>
@@ -232,6 +238,14 @@
         <span>
           <span class="label">Solicitudes de información <span id="badgeContactos" class="n-nuevas"></span></span>
           <span class="hint">Bandeja interna de contactos y leads</span>
+        </span>
+        <span class="go">Abrir</span>
+      </a>
+
+      <a id="linkVisitas" class="item" href="https://adalam.vercel.app/visitas?key=AdalamContactos2026" target="_blank" rel="noopener noreferrer">
+        <span>
+          <span class="label">Visitas web <span id="badgeVisitas" class="n-nuevas"></span></span>
+          <span class="hint">Quién navegó el sitio · país / ciudad / ruta</span>
         </span>
         <span class="go">Abrir</span>
       </a>
@@ -297,63 +311,94 @@
   </div>
 <script>
   (function () {
-    var SEEN_KEY = "adalam-menu-contactos-seen";
-    var link = document.getElementById("linkContactos");
-    var aviso = document.getElementById("avisoContactos");
-    var titulo = document.getElementById("avisoContactosTitulo");
-    var avisoLink = document.getElementById("avisoContactosLink");
-    var badge = document.getElementById("badgeContactos");
-    if (!link || !aviso || !titulo || !avisoLink || !badge) return;
+    function wireAviso(opts) {
+      var link = document.getElementById(opts.linkId);
+      var aviso = document.getElementById(opts.avisoId);
+      var titulo = document.getElementById(opts.tituloId);
+      var avisoLink = document.getElementById(opts.avisoLinkId);
+      var badge = document.getElementById(opts.badgeId);
+      if (!link || !aviso || !titulo || !avisoLink || !badge) return;
 
-    var serverAhora = "";
-    var abrio = false;
+      var serverAhora = "";
+      var abrio = false;
 
-    function leerVisto() {
-      try { return localStorage.getItem(SEEN_KEY) || ""; } catch (e) { return ""; }
+      function leerVisto() {
+        try { return localStorage.getItem(opts.seenKey) || ""; } catch (e) { return ""; }
+      }
+
+      function guardarVisto(iso) {
+        if (!iso) return;
+        try { localStorage.setItem(opts.seenKey, iso); } catch (e) {}
+      }
+
+      function marcarAlAbrir() {
+        abrio = true;
+        guardarVisto(serverAhora);
+      }
+
+      link.addEventListener("click", marcarAlAbrir);
+      avisoLink.addEventListener("click", marcarAlAbrir);
+
+      var since = leerVisto();
+      var api;
+      try {
+        api = new URL(opts.apiPath, link.href);
+        var key = new URL(link.href).searchParams.get("key");
+        if (key) api.searchParams.set("key", key);
+        if (since) api.searchParams.set("since", since);
+      } catch (e) {
+        return;
+      }
+
+      fetch(api.toString(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.ok || !data.ahora) return;
+          serverAhora = data.ahora;
+          var nuevos = Number(data.nuevos) || 0;
+          if (abrio || !since || nuevos < 1) {
+            guardarVisto(serverAhora);
+            return;
+          }
+          titulo.textContent = opts.titulo(nuevos);
+          badge.textContent = opts.badge(nuevos);
+          aviso.classList.add("is-on");
+          badge.classList.add("is-on");
+        })
+        .catch(function () {});
     }
 
-    function guardarVisto(iso) {
-      if (!iso) return;
-      try { localStorage.setItem(SEEN_KEY, iso); } catch (e) {}
-    }
+    wireAviso({
+      seenKey: "adalam-menu-contactos-seen",
+      linkId: "linkContactos",
+      avisoId: "avisoContactos",
+      tituloId: "avisoContactosTitulo",
+      avisoLinkId: "avisoContactosLink",
+      badgeId: "badgeContactos",
+      apiPath: "/api/contactos-aviso",
+      titulo: function (n) {
+        return n === 1 ? "Llegó 1 solicitud nueva." : "Llegaron " + n + " solicitudes nuevas.";
+      },
+      badge: function (n) {
+        return n === 1 ? "1 nueva" : n + " nuevas";
+      }
+    });
 
-    function marcarAlAbrir() {
-      abrio = true;
-      guardarVisto(serverAhora);
-    }
-
-    link.addEventListener("click", marcarAlAbrir);
-    avisoLink.addEventListener("click", marcarAlAbrir);
-
-    var since = leerVisto();
-    var api;
-    try {
-      api = new URL("/api/contactos-aviso", link.href);
-      var key = new URL(link.href).searchParams.get("key");
-      if (key) api.searchParams.set("key", key);
-      if (since) api.searchParams.set("since", since);
-    } catch (e) {
-      return;
-    }
-
-    fetch(api.toString(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || !data.ok || !data.ahora) return;
-        serverAhora = data.ahora;
-        var nuevos = Number(data.nuevos) || 0;
-        if (abrio || !since || nuevos < 1) {
-          guardarVisto(serverAhora);
-          return;
-        }
-        titulo.textContent = nuevos === 1
-          ? "Llegó 1 solicitud nueva."
-          : "Llegaron " + nuevos + " solicitudes nuevas.";
-        badge.textContent = nuevos === 1 ? "1 nueva" : nuevos + " nuevas";
-        aviso.classList.add("is-on");
-        badge.classList.add("is-on");
-      })
-      .catch(function () {});
+    wireAviso({
+      seenKey: "adalam-menu-visitas-seen",
+      linkId: "linkVisitas",
+      avisoId: "avisoVisitas",
+      tituloId: "avisoVisitasTitulo",
+      avisoLinkId: "avisoVisitasLink",
+      badgeId: "badgeVisitas",
+      apiPath: "/api/visitas-aviso",
+      titulo: function (n) {
+        return n === 1 ? "Hubo 1 visita nueva en la web." : "Hubo " + n + " visitas nuevas en la web.";
+      },
+      badge: function (n) {
+        return n === 1 ? "1 nueva" : n + " nuevas";
+      }
+    });
   })();
 </script>
 </body>
