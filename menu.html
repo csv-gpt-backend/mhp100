@@ -375,13 +375,16 @@
       link.addEventListener("click", marcarAlAbrir);
       avisoLink.addEventListener("click", marcarAlAbrir);
 
-      var since = leerVisto();
+      var vistoGuardado = leerVisto();
+      var primeraVez = !vistoGuardado;
+      // Primera vez: mira las últimas 24 h (si no, una visita previa al menú se “pierde”).
+      var since = vistoGuardado || new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
       var api;
       try {
         api = new URL(opts.apiPath, link.href);
         var key = new URL(link.href).searchParams.get("key");
         if (key) api.searchParams.set("key", key);
-        if (since) api.searchParams.set("since", since);
+        api.searchParams.set("since", since);
       } catch (e) {
         return;
       }
@@ -392,8 +395,14 @@
           if (!data || !data.ok || !data.ahora) return;
           serverAhora = data.ahora;
           var nuevos = Number(data.nuevos) || 0;
-          if (abrio || !since || nuevos < 1) {
+          // Solo marcar “visto” al hacer clic (o baseline si no hubo nada).
+          // Antes: cada refresh sin novedades adelantaba el reloj y se comía la visita.
+          if (abrio) {
             guardarVisto(serverAhora);
+            return;
+          }
+          if (nuevos < 1) {
+            if (primeraVez) guardarVisto(serverAhora);
             return;
           }
           titulo.textContent = opts.titulo(nuevos);
@@ -405,7 +414,7 @@
     }
 
     wireAviso({
-      seenKey: "adalam-menu-contactos-seen",
+      seenKey: "adalam-menu-contactos-seen-v2",
       linkId: "linkContactos",
       avisoId: "avisoContactos",
       tituloId: "avisoContactosTitulo",
@@ -423,7 +432,7 @@
     });
 
     wireAviso({
-      seenKey: "adalam-menu-visitas-seen",
+      seenKey: "adalam-menu-visitas-seen-v2",
       linkId: "linkVisitas",
       avisoId: "avisoVisitas",
       tituloId: "avisoVisitasTitulo",
@@ -441,7 +450,7 @@
     });
 
     wireAviso({
-      seenKey: "adalygn-menu-contactos-seen",
+      seenKey: "adalygn-menu-contactos-seen-v2",
       linkId: "linkContactosAdalygn",
       avisoId: "avisoContactosAdalygn",
       tituloId: "avisoContactosAdalygnTitulo",
@@ -459,7 +468,7 @@
     });
 
     wireAviso({
-      seenKey: "adalygn-menu-visitas-seen",
+      seenKey: "adalygn-menu-visitas-seen-v2",
       linkId: "linkVisitasAdalygn",
       avisoId: "avisoVisitasAdalygn",
       tituloId: "avisoVisitasAdalygnTitulo",
