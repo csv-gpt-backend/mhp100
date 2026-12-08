@@ -1433,8 +1433,23 @@
       queue = buildQueue(bank.items);
     }
     // Bank from /api/banco-match-ver3 after a valid code.
-    $("btnMenu").onclick = () => { location.href = "menu-adalmax.html"; };
-    if ($("btnEnd")) $("btnEnd").onclick = () => { location.href = "menu-adalmax.html"; };
+    function fromAdalygnPortal() {
+      try {
+        if (new URLSearchParams(location.search).get("portal") === "adalygn") {
+          localStorage.setItem("adalygn_match_portal_v1", "1");
+          return true;
+        }
+        if (localStorage.getItem("adalygn_match_portal_v1") === "1") return true;
+        if (sessionStorage.getItem("adalygn_match_portal_v1") === "1") return true;
+      } catch (e) {}
+      return false;
+    }
+    fromAdalygnPortal();
+    function backToMenu() {
+      location.href = fromAdalygnPortal() ? "index-adalygn-match.html" : "https://adalygn.ai/assessments/index-adalygn-match.html";
+    }
+    $("btnMenu").onclick = backToMenu;
+    if ($("btnEnd")) $("btnEnd").onclick = backToMenu;
 
   </script>
 </body>
