@@ -1,0 +1,1415 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>ADALAM Match — Reporte de pareja</title>
+  <style>
+    :root {
+      --ink: #1a2332;
+      --muted: #5c6b7a;
+      --line: #d8e0e8;
+      --bg: #f4f7fa;
+      --card: #ffffff;
+      --teal: #0d7a6f;
+      --teal-soft: #e6f5f3;
+      --amber: #b45309;
+      --amber-soft: #fff7ed;
+      --red-soft: #fef2f2;
+      --red: #b91c1c;
+      --ana: #2563eb;
+      --luis: #7c3aed;
+      --ok: #15803d;
+      --brand: #0f2d52;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.35;
+    }
+    .sheet {
+      width: min(820px, 100%);
+      margin: 24px auto;
+      background: var(--card);
+      box-shadow: 0 8px 32px rgba(26, 35, 50, 0.12);
+      border-radius: 4px;
+      padding: 36px 40px 32px;
+    }
+    @media print {
+      body { background: #fff; }
+      .sheet { box-shadow: none; margin: 0; width: 100%; }
+      .no-print { display: none !important; }
+      .score { box-shadow: none; border: 1px solid #c5d0dc; }
+      .brand {
+        display: grid !important;
+        grid-template-columns: 120px minmax(0, 1fr) 230px;
+        align-items: center;
+        column-gap: 16px;
+        width: 100%;
+      }
+      .brand-left { justify-self: start; }
+      .brand-title { justify-self: stretch; text-align: center; padding: 0 4px; }
+      .badge { justify-self: end; width: 100%; max-width: 230px; min-width: 0; box-sizing: border-box; }
+      .brand-logo { height: 70px; max-width: 120px; }
+      .brand h1 { font-size: 12px; line-height: 1.2; }
+      .badge strong { font-size: 22px; }
+      .badge .idx { font-size: 11px; }
+    }
+    .toolbar {
+      width: min(820px, 100%);
+      margin: 16px auto 0;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .toolbar small { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .toolbar button {
+      font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+      border-radius: 10px; padding: 10px 14px; border: 1px solid #a8bdd4;
+      background: #fff; color: var(--brand);
+    }
+    .toolbar button.primary {
+      background: linear-gradient(180deg, #2a7ab8, #1e4f8a);
+      color: #fff; border: 0;
+    }
+    .brand {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr) 250px;
+      align-items: center;
+      column-gap: 24px;
+      border-bottom: 3px solid var(--teal); padding-bottom: 14px; margin-bottom: 18px;
+    }
+    .brand-left { display: flex; align-items: center; justify-self: start; }
+    .brand-logo {
+      height: 90px; width: auto; max-width: 150px; object-fit: contain; display: block;
+    }
+    .brand-title { text-align: center; justify-self: stretch; width: 100%; padding: 0 6px; }
+    .brand h1 { margin: 0; font-size: 16px; line-height: 1.25; letter-spacing: 0.02em; color: var(--teal); }
+    .brand .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); max-width: 360px; }
+    .badge {
+      background: var(--amber-soft); color: var(--amber); border: 1px solid #fcd34d;
+      font-weight: 800; font-size: 13px; padding: 8px 12px; border-radius: 8px;
+      text-align: center; justify-self: end; width: 100%; box-sizing: border-box;
+    }
+    .badge.alta { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+    .badge.reservada, .badge.baja { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .badge strong { display: block; font-size: 26px; line-height: 1.1; color: var(--ink); font-weight: 800; }
+    .badge .idx { display: block; margin: 2px 0 8px; font-size: 13px; font-weight: 700; }
+    .badge .idx:last-child { margin-bottom: 0; }
+    .badge .alert-word {
+      display: none; font-size: 18px; font-weight: 900; letter-spacing: 0.1em;
+      color: #b91c1c; margin: 0 0 8px; padding: 0 0 6px; line-height: 1.15;
+      border-bottom: 1px solid #fca5a5;
+    }
+    .badge .alert-word.on { display: block; }
+    .meta {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; margin-bottom: 16px;
+    }
+    .meta div { background: var(--bg); padding: 10px 12px; border-radius: 6px; text-align: center; }
+    .meta span { color: var(--muted); display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .meta b { display: block; font-size: 16px; margin-top: 2px; }
+    .band-box {
+      background: var(--amber-soft); border-left: 4px solid var(--amber);
+      padding: 10px 14px; font-size: 13px; margin-bottom: 20px; border-radius: 0 6px 6px 0;
+    }
+    .band-box.alta { background: #ecfdf5; border-color: #047857; }
+    .band-box.blocked, .band-box.baja, .band-box.reservada {
+      background: var(--red-soft); border-color: var(--red);
+    }
+    .capa-read { text-align: center; border-left-width: 1px; border-radius: 6px; }
+    .note-block { margin-top: 8px; text-align: left; }
+    .note-bullets {
+      margin: 6px 0 0; padding-left: 1.25em; text-align: left;
+      list-style: disc;
+    }
+    .note-bullets li { margin: 0 0 6px; line-height: 1.4; }
+    .note-bullets li:last-child { margin-bottom: 0; }
+    .capa-read .note-bullets { display: inline-block; text-align: left; margin-top: 0; }
+    .scale-box {
+      background: #fff; border: 1px solid #e2e7ee; border-radius: 8px;
+      padding: 10px 14px; margin-bottom: 14px; font-size: 12px; line-height: 1.4;
+      box-shadow: 0 6px 16px rgba(43, 55, 78, .10);
+    }
+    .scale-title { font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+    .scale-table { width: 100%; border-collapse: collapse; border: 1px solid #c5d0dc; }
+    .scale-table th, .scale-table td {
+      text-align: left; vertical-align: top; padding: 8px 10px;
+      border: 1px solid #c5d0dc; font-size: 11.5px;
+      background: #fff;
+    }
+    .scale-table td[rowspan] { vertical-align: middle; }
+    .scale-table th {
+      font-size: 10px; letter-spacing: .04em; text-transform: uppercase;
+      color: var(--muted); font-weight: 700; background: #f4f7fb;
+    }
+    .scale-table td:first-child { font-weight: 700; color: var(--ink); white-space: nowrap; width: 22%; }
+    .scale-table td:last-child { width: 28%; }
+    .scale-levels {
+      margin: 0; padding: 0; list-style: none;
+      display: grid; gap: 2px; font-variant-numeric: tabular-nums;
+    }
+    .scale-levels li {
+      display: grid; grid-template-columns: 5.5em 1fr; gap: 8px;
+      align-items: baseline;
+    }
+    .scale-levels .lvl { font-weight: 700; color: var(--ink); }
+    .scale-levels .rng { color: var(--muted); }
+    .scale-levels .base { grid-column: 1 / -1; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+    @media print {
+      .scale-box { box-shadow: none; border-color: #c5d0dc; }
+      .scale-table th, .scale-table td { font-size: 10px; padding: 5px 7px; border-color: #9aa8b8; }
+    }
+    .curve-block { margin: 0 0 18px; }
+    .curve-block .curve-title { font-weight: 700; font-size: 12px; margin-bottom: 6px; }
+    .curve-block .curve-note { font-size: 11px; color: var(--muted); margin: 6px 0 0; }
+    .curveBox {
+      position: relative; height: 220px; border: 1px solid #dbe1ea; border-radius: 8px;
+      padding: 8px; background: linear-gradient(180deg, #f8fafc, #fff);
+    }
+    .curveGauge { position: relative; width: 100%; height: 100%; }
+    .curveGauge img { width: 100%; height: 220px; object-fit: contain; display: block; }
+    .curveMarker {
+      position: absolute; width: 30px; height: 54px; pointer-events: none; z-index: 2;
+      transform: translateX(-50%);
+    }
+    h2 {
+      margin: 0 0 10px; font-size: 13px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--teal);
+    }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 16px; font-size: 11px; margin-bottom: 8px; color: var(--muted);
+    }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+    .dot.ana { background: var(--ana); }
+    .dot.luis { background: var(--luis); }
+    .row {
+      display: grid; grid-template-columns: 120px 1fr 58px; gap: 8px;
+      align-items: center; margin-bottom: 10px; font-size: 12px;
+    }
+    .row.head {
+      margin-bottom: 4px; align-items: end;
+    }
+    .row.head .col-title {
+      font-size: 10px; font-weight: 700; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--muted); text-align: right;
+    }
+    .row.head .col-title.pair { text-align: center; color: var(--teal); }
+    .row .name { font-weight: 700; }
+    .row .weight { color: var(--muted); font-weight: 400; font-size: 10px; }
+    .bars { display: flex; flex-direction: column; gap: 3px; }
+    .bar-line {
+      display: grid; grid-template-columns: 1fr 36px; gap: 6px; align-items: center;
+    }
+    .bar-num {
+      font-size: 11px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums;
+    }
+    .bar-num.ana { color: var(--ana); }
+    .bar-num.luis { color: var(--luis); }
+    .track {
+      height: 14px; background: #e8eef3; border-radius: 3px; overflow: hidden; position: relative;
+    }
+    .fill { height: 100%; border-radius: 3px; }
+    .fill.ana { background: var(--ana); }
+    .fill.luis { background: var(--luis); }
+    .score {
+      font-weight: 800; text-align: center; color: var(--teal); font-size: 13px;
+      background: #fff; border: 1px solid #e2e7ee; border-radius: 8px;
+      padding: 8px 4px; line-height: 1.1;
+      box-shadow: 0 6px 16px rgba(43, 55, 78, .10);
+    }
+    .signal {
+      margin-top: 12px; padding: 12px 14px; background: var(--teal-soft);
+      border-radius: 6px; font-size: 12px;
+    }
+    .signal.warn { background: var(--amber-soft); }
+    .signal.bad { background: var(--red-soft); }
+    .signal strong { color: var(--teal); }
+    .signal.warn strong { color: var(--amber); }
+    .signal.bad strong { color: var(--red); }
+    .signal.att-fail { background: #fee2e2; border: 1px solid #fca5a5; color: var(--red); }
+    .signal.att-fail strong { color: #b91c1c; }
+    .q-box {
+      margin-top: 16px; border: 1px solid var(--line); border-radius: 6px;
+      padding: 12px 14px; font-size: 12px;
+    }
+    .q-box ol { margin: 6px 0 0; padding-left: 18px; }
+    .q-box li { margin-bottom: 4px; }
+    .rec-box {
+      margin-top: 14px; font-size: 12px;
+    }
+    .rec-box h3 { margin: 0 0 6px; font-size: 12px; color: var(--teal); text-transform: uppercase; letter-spacing: .04em; }
+    .rec-box h3.st-bien { color: #0D7377; }
+    .rec-box h3.st-rev { color: #C45C12; }
+    .rec-box h3.st-piso { color: #9B3A3A; }
+    @media print {
+      .rec-box h3.st-bien, .rec-box h3.st-rev, .rec-box h3.st-piso { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    .rec-box ul { margin: 0 0 12px; padding-left: 18px; }
+    .actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; font-size: 11px;
+    }
+    .actions div { border: 1px solid var(--line); padding: 8px 10px; border-radius: 6px; }
+    .yes { color: var(--ok); font-weight: 700; }
+    .no { color: var(--amber); font-weight: 700; }
+    .foot {
+      margin-top: 14px; font-size: 10px; color: var(--muted);
+      border-top: 1px solid var(--line); padding-top: 10px;
+    }
+    .err {
+      width: min(820px, 100%); margin: 40px auto; padding: 20px;
+      background: #fff; border-radius: 8px; color: var(--red); font-weight: 700;
+    }
+    @media (max-width: 640px) {
+      .meta { grid-template-columns: 1fr; }
+      .row { grid-template-columns: 1fr; }
+      .actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <small>Reporte Match · motor local · curva ADALAM sin modificar</small>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" id="btnEmparejar">Elegir otra pareja</button>
+      <button type="button" id="btnFromDemo">Cargar última pareja</button>
+      <button type="button" class="primary" id="btnPrint">Imprimir / PDF</button>
+    </div>
+  </div>
+  <p id="loadErr" class="err" hidden></p>
+  <article class="sheet" id="sheet" hidden>
+    <header class="brand">
+      <div class="brand-left">
+        <img class="brand-logo" src="match-assets/logo-adalam.png" alt="ADALAM"
+             onerror="this.onerror=null;this.src='assets/logo_adalam.png'" />
+      </div>
+      <div class="brand-title">
+        <h1>REPORTE&nbsp;DE&nbsp;COMPATIBILIDAD<br>MATCH&nbsp;DE&nbsp;FUNDADORES</h1>
+      </div>
+      <div class="badge" id="badge">
+        <div class="alert-word" id="badgeAlert">ALERTA</div>
+        <strong id="badgeBand">—</strong>
+        <span id="badgeI" class="idx">Índice de compatibilidad: —</span>
+        <strong id="badgeCBand">—</strong>
+        <span id="badgeC" class="idx">Índice de complementariedad: —</span>
+      </div>
+    </header>
+
+    <div class="meta">
+      <div><span>Participante A</span><b id="nameA">—</b><div id="riskA" style="font-size:12px;font-weight:600;margin-top:4px">Predisposición al riesgo: —</div></div>
+      <div><span>Participante B</span><b id="nameB">—</b><div id="riskB" style="font-size:12px;font-weight:600;margin-top:4px">Predisposición al riesgo: —</div></div>
+    </div>
+
+    <div class="scale-box">
+      <div class="scale-title">Guía de lectura</div>
+      <table class="scale-table">
+        <thead>
+          <tr>
+            <th>Índice</th>
+            <th>Qué mide</th>
+            <th>Escala</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Compatibilidad</td>
+            <td>Qué tanto se parecen en valores, trato, hábitos, dinero, liderazgo y razonamiento.</td>
+            <td rowspan="2">
+              <ul class="scale-levels">
+                <li class="base">0–100</li>
+                <li><span class="lvl">Baja</span><span class="rng">&lt;45</span></li>
+                <li><span class="lvl">Reservada</span><span class="rng">45–59</span></li>
+                <li><span class="lvl">Media</span><span class="rng">60–74</span></li>
+                <li><span class="lvl">Alta</span><span class="rng">≥75</span></li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td>Complementariedad</td>
+            <td>Si entre los dos cubren mando, criterio y ejecución.</td>
+          </tr>
+          <tr>
+            <td>Predisposición al riesgo</td>
+            <td>Qué tan dispuesta está cada persona a arriesgar. No es mejor ni peor; importa que estén cerca.</td>
+            <td>
+              <ul class="scale-levels">
+                <li class="base">0–100</li>
+                <li><span class="lvl">Más alto</span><span class="rng">más dispuesta</span></li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="band-box" id="bandBox">—</div>
+    <div class="band-box capa-read" id="capaBox" style="margin-top:8px;background:#fdf2f8;border:1px solid #C0007A;color:#7a004d">—</div>
+
+    <div class="curve-block">
+      <div class="curve-title">CURVA DE DISTRIBUCIÓN DE FRECUENCIAS · Índice de pareja (I) = <span id="iflCurveInline">—</span></div>
+      <div class="curveBox">
+        <div class="curveGauge">
+          <img id="freqCurveImg" src="assets/curva_metal.png" alt="Curva de distribución de frecuencias" width="800" height="220" />
+          <div id="curveMarker" class="curveMarker" aria-hidden="true">
+            <svg width="30" height="54" viewBox="0 0 18 30" style="position:absolute;left:0;bottom:0;transform:translateX(-50%);display:block;overflow:visible;">
+              <defs>
+                <linearGradient id="blkMain" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1a1a1a"/><stop offset="28%" stop-color="#2b2b2b"/><stop offset="55%" stop-color="#111"/><stop offset="78%" stop-color="#3a3a3a"/><stop offset="100%" stop-color="#181818"/>
+                </linearGradient>
+              </defs>
+              <rect x="6" y="0" width="6" height="16" rx="1.2" fill="url(#blkMain)" stroke="#050505" stroke-width="0.55"/>
+              <path d="M9 30 L2 16 H16 Z" fill="url(#blkMain)" stroke="#050505" stroke-width="0.55"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p class="curve-note" style="text-align:center">La flecha ubica el índice de compatibilidad.</p>
+    </div>
+
+    <h2>Perfil de la díada (congruencia)</h2>
+    <div class="legend">
+      <span><i class="dot ana"></i> <span id="legA">A</span></span>
+      <span><i class="dot luis"></i> <span id="legB">B</span></span>
+    </div>
+    <div class="row head">
+      <div></div>
+      <div class="col-title">Individual</div>
+      <div class="col-title pair">Pareja</div>
+    </div>
+    <div id="rows"></div>
+
+    <div class="band-box" id="shadowBox" style="margin-top:14px;background:#f3fbfb;border:1px solid #0D7377;color:#134e4a">—</div>
+
+    <h2>Señales</h2>
+    <div id="signals"></div>
+
+    <div class="rec-box" id="recs"></div>
+
+    <div class="q-box">
+      <strong>Preguntas para la primera reunión</strong>
+      <ol id="questions"></ol>
+    </div>
+
+    <div class="actions" id="actions"></div>
+
+    <p class="foot" style="margin-top:4px"><span id="footSource"></span></p>
+  </article>
+
+  <script src="match-demo-report-pair.js"></script>
+  <script>
+(function () {
+  const COPY = window.MATCH_PAIR_COPY;
+  const DOMAINS = [
+    { k: "V", name: "Valores", w: "27 %" },
+    { k: "S", name: "Socioemocional", w: "21 %" },
+    { k: "H", name: "Hábitos", w: "17 %" },
+    { k: "E", name: "Económico", w: "15 %" },
+    { k: "L", name: "Liderazgo", w: "12 %" },
+    { k: "C", name: "Intelectual", w: "8 %" }
+  ];
+  const FLAG_COPY = Object.assign({}, COPY.flags);
+  FLAG_COPY["EC-AM-CAP"] = Object.assign({}, FLAG_COPY["EC-AM-CAP"], {
+    text: "Uno de los dos tiene capacidad para perder bastante más que el otro. Acordar temprano salarios, quién cubre faltantes de caja y cómo afecta eso al reparto de participación."
+  });
+  FLAG_COPY["EC-AM-CTRL"] = Object.assign({}, FLAG_COPY["EC-AM-CTRL"], {
+    text: "Difieren en cuánta propiedad de la empresa cederían a cambio de crecer con capital externo. Antes de buscar capital, decidir si se aceptan inversionistas externos y en qué condiciones."
+  });
+  FLAG_COPY["EC-RO"] = Object.assign({}, FLAG_COPY["EC-RO"], {
+    text: "Desacuerdo fuerte: uno quiere conservar el control total de la empresa; el otro aceptaría ceder el control del directorio a inversionistas. Debe resolverse antes de cualquier acuerdo formal."
+  });
+  FLAG_COPY["IN-AM"] = Object.assign({}, FLAG_COPY["IN-AM"], {
+    text: "Hay una brecha de criterio/razonamiento de al menos 2 ítems. No invalida la pareja sola, pero al decidir (precio, contratar, crédito o un cliente grande) conviene más tiempo y apoyarse en números o un caso concreto, no solo en la idea."
+  });
+  FLAG_COPY["LI-INFO"] = Object.assign({}, FLAG_COPY["LI-INFO"], {
+    text: "Hay cobertura de liderazgo en uno de los dos. Antes de operar juntos, dejar por escrito quién decide el día a día y quién ejecuta, para no chocar."
+  });
+  FLAG_COPY["VAL-EXT"] = Object.assign({}, FLAG_COPY["VAL-EXT"], {
+    text: "Perfil muy favorable en integridad y hábitos. En la entrevista, pedir 2 o 3 hechos concretos (una promesa cumplida, un plazo real) antes de aprobar el reporte. (Solo visible para el profesional.)"
+  });
+  const BAND_TEXT = Object.assign({}, COPY.bands, {
+    Alta: "La pareja muestra un perfil de compatibilidad alto en los dominios evaluados.",
+    Media: "La pareja muestra compatibilidad media. Conviene un diálogo guiado entre las partes sobre las señales y recomendaciones de este reporte antes de avanzar con acuerdos formales.",
+    Reservada: "La compatibilidad queda en zona reservada. Solo se recomienda avanzar cuando las partes han acordado dialogar sobre los temas inconclusos, pudiendo inicialmente emprender un proyecto de alcance limitado, pero no en una sociedad con participaciones amplias.",
+    Baja: "La compatibilidad resulta baja en este marco. No se recomienda formalizar la sociedad con base en este perfil; cada persona puede explorar otras opciones."
+  });
+  const RECS = COPY.recommendations;
+  const E10 = COPY.e10_options || {};
+  function $(id) { return document.getElementById(id); }
+  function fmt(v) {
+    if (v == null || !Number.isFinite(Number(v))) return "—";
+    return (Math.round(Number(v) * 10) / 10).toLocaleString("es-EC", { maximumFractionDigits: 1 });
+  }
+  function fmtI(v) {
+    if (v == null || !Number.isFinite(Number(v))) return "—";
+    return Number(v).toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function setMarker(p) {
+    var s = Math.max(0, Math.min(100, Number(p) || 0));
+    var wrap = document.querySelector(".curveGauge");
+    var img = $("freqCurveImg");
+    var mk = $("curveMarker");
+    if (!wrap || !img || !mk) return;
+    var place = function () {
+      var rW = wrap.getBoundingClientRect();
+      var rI = img.getBoundingClientRect();
+      var natW = img.naturalWidth || 1;
+      var natH = img.naturalHeight || 1;
+      var scale = Math.min(rI.width / natW, rI.height / natH);
+      var drawnW = natW * scale;
+      var offsetXInsideImg = (rI.width - drawnW) / 2;
+      var leftInWrap = (rI.left - rW.left) + offsetXInsideImg;
+      var padL = drawnW * 0.10;
+      var padR = drawnW * 0.22;
+      var minX = leftInWrap + padL;
+      var maxX = leftInWrap + drawnW - padR;
+      var t = s / 100;
+      var x = minX + t * (maxX - minX);
+      var bottomAt0 = 89;
+      var bottomAt100 = 23;
+      var y = bottomAt0 + t * (bottomAt100 - bottomAt0);
+      var w = rW.width || 1;
+      var h = rW.height || 1;
+      mk.style.left = (x / w) * 100 + "%";
+      mk.style.bottom = (y / h) * 100 + "%";
+    };
+    if (img.complete) requestAnimationFrame(place);
+    else img.addEventListener("load", function () { requestAnimationFrame(place); }, { once: true });
+  }
+
+  const E08 = [
+    "100 % de la empresa y todas las decisiones",
+    "60 % y control mayoritario",
+    "30 % y decisiones compartidas con los inversionistas",
+    "10 % y los inversionistas controlan el directorio"
+  ];
+
+  function e08Label(step) {
+    const n = Number(step);
+    if (!Number.isFinite(n) || n < 0 || n >= E08.length) return "sin respuesta";
+    return E08[n];
+  }
+
+  function e08Line(nombreA, nombreB, stepA, stepB) {
+    const a = Number(stepA);
+    const b = Number(stepB);
+    const both = Number.isFinite(a) && Number.isFinite(b);
+    let dist = "No se puede contar la distancia.";
+    if (both) {
+      const d = Math.min(3, Math.abs(a - b));
+      if (d === 0) dist = "Eligieron la misma opción.";
+      else if (d === 1) dist = "Eligieron opciones cercanas.";
+      else dist = "Eligieron opciones muy distintas.";
+    }
+    return nombreA + " eligió: " + e08Label(stepA) + ". " + nombreB + " eligió: " + e08Label(stepB) + ". " + dist;
+  }
+
+  function e10Label(code) {
+    if (code == null || code === "") return "—";
+    var k = String(code).trim().toUpperCase();
+    // Intentos viejos guardaron índice 0…4 en vez de A…E
+    if (/^\d+$/.test(k)) {
+      var letters = ["A", "B", "C", "D", "E"];
+      var i = Number(k);
+      if (i >= 0 && i < letters.length) k = letters[i];
+    }
+    return E10[k] || String(code);
+  }
+
+  function domainState(a, b) {
+    const vals = [a, b].filter(function (v) { return v != null && !isNaN(v); });
+    if (!vals.length) return "—";
+    const min = Math.min.apply(null, vals);
+    if (min < 45) return "En piso";
+    if (min < 60) return "A revisar";
+    return "Bien";
+  }
+
+  const DOMAIN_TEXT = {
+      Bien: {
+        V: [
+          "Ambos sostienen reglas de negocio equivalentes. Conviene dejarlas por escrito (promesas, información visible y trato justo) para no darlas por supuestas.",
+          "La información relevante ya puede consultarse entre ambos. Mantener esa práctica: ventas, caja y acuerdos a la vista de los dos.",
+          "Si algo sale mal, los dos ya reparten parecido el mérito y la culpa. Se vuelve a hablar solo si el negocio cambia."
+        ],
+        S: [
+          "Ambos comunican la tensión y se escuchan. Mantener esa práctica: decirlo temprano y escuchar sin interrumpir.",
+          "El conflicto no se exterioriza con violencia (gritos o amenazas).",
+          "Ambos pueden expresar un desacuerdo y continuar. No hace falta un protocolo escrito salvo que el negocio crezca."
+        ],
+        H: [
+          "Los dos manejan los plazos de forma parecida. Conviene dejar por escrito fechas de entrega y de cobro cuando crezca el trabajo.",
+          "Si uno no va a llegar a tiempo, ya saben cómo avisarse. Mantener ese aviso con anticipación.",
+          "Los dos aprovechan el trabajo del otro. No hace falta cambiar cómo se organizan."
+        ],
+        E: [
+          "Los dos piensan parecido sobre sueldos, caja y participación. Se revisa de nuevo si entra un inversionista o cambia la caja.",
+          "Si el dinero escasea, los dos elegirían un camino parecido (recortar, vender o aportar).",
+          "Aunque uno pueda perder más dinero que el otro, hoy no obliga a un acuerdo nuevo; se escribe solo si entra capital o cambia la caja."
+        ],
+        L: [
+          "Entre los dos hay cobertura de liderazgo. Conviene dejar por escrito qué le toca a cada uno para no duplicar esfuerzos.",
+          "Si no coinciden en un tema importante, ya tienen una forma de resolverlo: quién propone y quién define.",
+          "Quien lidera menos también tiene espacio para hacerse escuchar."
+        ],
+        C: [
+          "Los dos analizan los problemas a un nivel parecido y se entienden con facilidad.",
+          "Pueden revisar los números juntos antes de decidir.",
+          "No hay una brecha intelectual que obligue a cada participante a explicar cada decisión."
+        ]
+      },
+      "A revisar": {
+        V: [
+          "Definir qué información del negocio debe ser siempre visible para ambos (ventas, caja, deudas y acuerdos).",
+          "Acordar qué pasa si uno incumple una promesa al otro o a un cliente (aviso, plazo de reparación, consecuencia).",
+          "Fijar cómo se reparten responsabilidades cuando algo sale mal (quién responde ante el cliente y quién corrige)."
+        ],
+        S: [
+          "Acordar cómo se lo dice uno al otro cuando está molesto o tenso, y en cuánto tiempo dialogar.",
+          "Acordar qué es inaceptable en un conflicto (gritos, silencio, amenazas).",
+          "Acordar cómo se dice que no y cómo se recibe un no, de modo que un desacuerdo no rompa la sociedad."
+        ],
+        H: [
+          "Definir qué fechas no se mueven (entrega, cobro, impuestos) y cuáles sí se pueden cambiar.",
+          "Acordar cómo se avisan si no van a cumplir a tiempo (con cuánta anticipación).",
+          "Dejar claro qué hace cada uno y qué hacen juntos."
+        ],
+        E: [
+          "Acordar desde el inicio los sueldos, quién cubre un faltante de caja y cómo cambia eso la participación.",
+          "Decidir, antes de buscar capital, si entran inversionistas y en qué condiciones.",
+          "Ante una crisis de caja: qué haría cada uno primero, cuál de esos caminos tomarían juntos y quién decide."
+        ],
+        L: [
+          "Definir quién tiene la última palabra cuando no se ponen de acuerdo.",
+          "Acordar quién lleva la visión o las ventas y quién la operación o el producto.",
+          "Acordar cómo se escucha a quien lidera menos, sin frenar el trabajo."
+        ],
+        C: [
+          "Explicar una decisión difícil (precio, contratar, crédito o un cliente grande) hasta que los dos la entiendan igual.",
+          "Revisar juntos los números antes de invertir.",
+          "Si uno ve el problema más rápido, el otro pide un caso concreto (números o un escenario) antes de decidir."
+        ]
+      },
+      "En piso": {
+        V: [
+          "No se da por hecho que los dos cuidarán igual promesas, información visible y trato justo.",
+          "El que queda más bajo no lleva esa revisión. La hace el otro.",
+          "Uno queda muy por debajo en valores. El otro puede cubrirlo: revisa promesas, información del negocio y trato justo."
+        ],
+        S: [
+          "Uno de los dos maneja mucho peor el conflicto. El otro puede equilibrarlo manteniendo la calma.",
+          "Antes de firmar se define por escrito: quién pide la pausa, con qué frase, cuánto dura (por ejemplo 30 minutos) y a qué hora exacta se vuelve a hablar ese mismo día (no al día siguiente).",
+          "Ese acuerdo de tono y pausa se cierra antes de asociarse, no en la primera pelea."
+        ],
+        H: [
+          "Uno de los dos cumple mucho menos con plazos y compromisos. El otro puede encargarse de recordar y revisar los plazos.",
+          "Antes de empezar se escribe qué fechas se vigilan (entrega, cobro) y cómo se revisan.",
+          "Quien lleva los plazos avisa a tiempo; no espera a que el atraso se note."
+        ],
+        E: [
+          "Uno de los dos no puede estar sin sueldo. El otro puede cubrirlo por un tiempo.",
+          "Antes de empezar se escribe cuánto cubre, por cuánto tiempo y cómo cambia la participación.",
+          "Esa decisión no se deja para el mes en que falte el dinero."
+        ],
+        L: [
+          "Uno de los dos no asume el rol de mando. El otro puede asumirlo.",
+          "Se deja por escrito en qué decide cada uno (ventas, caja, contratar, producto).",
+          "Antes de firmar se define quién desempata cuando no estén de acuerdo."
+        ],
+        C: [
+          "Uno de los dos entiende los problemas mucho antes. El otro puede confirmar si se lo explican con un caso concreto (precio, contratar, crédito).",
+          "No se invierte con base en una sola lectura de los números: los revisan juntos antes.",
+          "Queda definido quién plantea y quién confirma. Esa diferencia se aprovecha."
+        ]
+      }
+  };
+
+  // Bajo con nombres. b = quien queda bajo, o = la otra persona (llega a 60 o más).
+  const BAJO_NAMED = {
+    V: (b, o, t) => [
+      t[0],
+      b + " no lleva la revisión de promesas, información visible y trato justo. La hace " + o + ".",
+      b + " queda muy por debajo en valores. " + o + " puede cubrirlo: " + o + " revisa promesas al socio y a clientes, qué información debe verse y que el trato sea justo."
+    ],
+    S: (b, o, t) => [
+      b + " maneja mucho peor el conflicto. " + o + " puede equilibrarlo manteniendo la calma.",
+      "Antes de firmar se define: " + o + " pide la pausa con una frase acordada, por un tiempo fijo (por ejemplo 30 minutos), y se vuelve a hablar a una hora fijada ese mismo día (no al día siguiente).",
+      t[2]
+    ],
+    H: (b, o, t) => [
+      b + " cumple mucho menos con plazos y compromisos. " + o + " puede encargarse de recordar y revisar los plazos.",
+      t[1],
+      o + " lleva los plazos y avisa a tiempo; no espera a que el atraso se note."
+    ],
+    E: (b, o, t) => [b + " no puede estar sin sueldo. " + o + " puede cubrirlo por un tiempo.", t[1], t[2]],
+    L: (b, o, t) => [
+      b + " no asume el rol de mando. " + o + " puede asumirlo.",
+      t[1],
+      "Antes de firmar se define: " + o + " desempata cuando no estén de acuerdo."
+    ],
+    C: (b, o, t) => [
+      o + " entiende los problemas mucho antes. " + b + " puede confirmar si se lo explican con un caso concreto (precio, contratar, crédito o un cliente grande).",
+      t[1],
+      "Queda definido: " + o + " plantea y " + b + " confirma. Esa diferencia se aprovecha."
+    ]
+  };
+  // Bajo cuando la otra persona tampoco llega a 60: nadie cubre a nadie.
+  const BAJO_LOS_DOS = {
+    V: (t) => [
+      t[0],
+      "Los dos quedan bajos en valores. Ninguno puede cubrir al otro.",
+      "Antes de asociarse, definir con apoyo externo cómo se revisan promesas, información visible y trato justo."
+    ],
+    S: (t) => ["Los dos manejan mal el conflicto. Ninguno puede equilibrar al otro.", t[1], t[2]],
+    H: (t) => ["Los dos cumplen poco con plazos y compromisos. Ninguno puede cubrir al otro.", t[1], t[2]],
+    E: (t) => [
+      "Los dos tienen poco respaldo si falta el sueldo. Ninguno puede cubrir al otro.",
+      "Antes de empezar se escribe de dónde saldrá el dinero que falte, por cuánto tiempo y cómo cambia la participación.",
+      t[2]
+    ],
+    L: (t) => ["Los dos asumen poco el rol de mando. Ninguno puede cubrir al otro.", t[1], t[2]],
+    C: (t) => [
+      "Los dos tardan en entender los problemas. Ninguno puede confirmar por el otro.",
+      t[1],
+      "Antes de invertir, revisar juntos un caso concreto (números o un escenario) y no una sola lectura."
+    ]
+  };
+
+  /** Si hay señal que contradice el tono “Bien”, no mostrar Bien en ese dominio. */
+  function domainStateWithFlags(k, barA, barB, flags) {
+    let state = domainState(barA, barB);
+    if (state !== "Bien") return state;
+    const has = (f) => (flags || []).indexOf(f) >= 0;
+    if (k === "S" && (has("SO-AM-AGR") || has("SO-RO-AGR") || has("SO-INFO-TIM"))) return "A revisar";
+    if (k === "E" && (has("EC-AM-CAP") || has("EC-AM-CTRL") || has("EC-RO") || has("EC-AM-RUNWAY"))) return "A revisar";
+    if (k === "C" && has("IN-AM")) return "A revisar";
+    return state;
+  }
+
+  function domainRecs(barsA, barsB, nombreA, nombreB, flags) {
+    const spec = [
+      { k: "V", title: "Valores", items: RECS.V },
+      { k: "S", title: "Socioemocional", items: RECS.S },
+      { k: "H", title: "Hábitos", items: RECS.H },
+      { k: "E", title: "Económico", items: RECS.E },
+      { k: "L", title: "Liderazgo", items: RECS.L },
+      { k: "C", title: "Intelectual", items: RECS.C }
+    ];
+    return spec.map(function (d) {
+      const state = domainStateWithFlags(d.k, barsA[d.k], barsB[d.k], flags);
+      let list = (DOMAIN_TEXT[state] && DOMAIN_TEXT[state][d.k]) || d.items;
+      const a = barsA[d.k];
+      const b = barsB[d.k];
+      const hayBrecha = nombreA && nombreB && a != null && b != null && !isNaN(a) && !isNaN(b) && a !== b;
+      const bajo = hayBrecha ? (a < b ? nombreA : nombreB) : null;
+      const alto = hayBrecha ? (a < b ? nombreB : nombreA) : null;
+      if (state === "Bien" && d.k === "L" && nombreA && nombreB) {
+        const forma =
+          bajo && alto
+            ? ("Si no coinciden en un tema importante, " + bajo + " propone y " + alto + " define.")
+            : ("Si no coinciden en un tema importante, dejan por escrito quién propone y quién define en cada tema.");
+        list = [
+          "Entre " + nombreA + " y " + nombreB + " hay cobertura de liderazgo en los dos. Conviene dejar por escrito qué le toca a cada uno para no duplicar esfuerzos.",
+          forma,
+          bajo
+            ? (bajo + " lidera menos y también tiene espacio para hacerse escuchar.")
+            : list[2]
+        ];
+      }
+      if (state === "A revisar" && hayBrecha) {
+        if (d.k === "V") {
+          list = [
+            "Definir qué información del negocio debe ser siempre visible para " + nombreA + " y " + nombreB + " (ventas, caja, deudas y acuerdos).",
+            "Acordar qué pasa si " + bajo + " o " + alto + " incumple una promesa al otro o a un cliente (aviso, plazo de reparación, consecuencia).",
+            list[2]
+          ];
+        } else if (d.k === "S") {
+          list = [
+            "Acordar cómo se lo dicen " + nombreA + " y " + nombreB + " cuando están molestos o tensos, y en cuánto tiempo dialogar.",
+            list[1],
+            list[2]
+          ];
+        } else if (d.k === "H") {
+          list = [
+            list[0],
+            "Acordar cómo se avisan " + nombreA + " y " + nombreB + " si no van a cumplir a tiempo (con cuánta anticipación).",
+            "Dejar claro qué hace " + nombreA + ", qué hace " + nombreB + " y qué hacen juntos."
+          ];
+        } else if (d.k === "E") {
+          list = [
+            "Acordar desde el inicio los sueldos entre " + nombreA + " y " + nombreB + ", quién cubre un faltante de caja y cómo cambia eso la participación.",
+            list[1],
+            "Ante una crisis de caja: qué haría primero " + nombreA + ", qué haría " + nombreB + ", cuál camino toman juntos y quién decide."
+          ];
+        } else if (d.k === "L") {
+          list = [
+            "Definir quién tiene la última palabra cuando no se ponen de acuerdo (hoy " + alto + " lidera más).",
+            list[1],
+            "Acordar cómo se escucha a " + bajo + ", sin frenar el trabajo."
+          ];
+        } else if (d.k === "C") {
+          list = [
+            list[0],
+            list[1],
+            "Si " + alto + " ve el problema más rápido, " + bajo + " pide un caso concreto (precio, contratar, crédito o un cliente grande) antes de decidir."
+          ];
+        }
+      }
+      if (state === "En piso") {
+        if (a != null && b != null && !isNaN(a) && !isNaN(b) && nombreA && nombreB) {
+          const base = DOMAIN_TEXT["En piso"][d.k];
+          const aEsBajo = a <= b;
+          if (Math.max(a, b) >= 60) {
+            list = BAJO_NAMED[d.k](aEsBajo ? nombreA : nombreB, aEsBajo ? nombreB : nombreA, base);
+          } else {
+            list = BAJO_LOS_DOS[d.k](base);
+          }
+        }
+      }
+      return {
+        title: d.title,
+        state: state,
+        items: list.slice()
+      };
+    });
+  }
+
+  const QUESTIONS = {
+    V: [
+      "¿Qué información del negocio debe ser siempre visible para ambos?",
+      "¿Qué pasa si uno incumple una promesa a la otra parte, o a un cliente?",
+      "¿Cómo se reparten las responsabilidades cuando algo sale mal?"
+    ],
+    S: [
+      "¿Cómo expresa molestia o tensión cada parte respecto de la otra, y cómo dialogan?",
+      "¿Qué es inaceptable en un conflicto (falta de respeto, falta de respuesta o amenazas)?",
+      "¿Cómo responden las partes negativamente para que un desacuerdo no quebrante el espíritu de la sociedad?"
+    ],
+    H: [
+      "¿En los acuerdos, qué términos son inamovibles y cuáles sí se pueden cambiar?",
+      "¿Cómo se notifican las partes si no van a cumplir a tiempo los acuerdos?",
+      "¿Qué roles tiene cada uno y qué hacen juntos?"
+    ],
+    E: [
+      "¿Cómo se definen desde el inicio las participaciones accionarias, sueldos, y quién cubre un faltante de caja, cómo cambia eso la participación?",
+      "Antes de buscar capital, ¿entran inversionistas y en qué condiciones?",
+      "Ante una crisis de caja, ¿qué haría cada parte y cómo contribuirían para solucionar la crisis?"
+    ],
+    L: [
+      "¿Quién tiene la última palabra cuando no se ponen de acuerdo?",
+      "¿Quién se asegura de mantener la visión de la sociedad, quién maneja operaciones?",
+      "¿Cuáles son las garantías para el accionista minoritario y cómo son respetadas?"
+    ],
+    C: [
+      "¿Cómo se comunican las decisiones para que exista una mutua comprensión?",
+      "¿Cómo revisan conjuntamente las finanzas antes de invertir?",
+      "Si una parte visualiza el problema expeditamente, ¿cómo se lo demuestra al otro antes de decidir?"
+    ]
+  };
+
+  function flaggedRecs(flags) {
+    const out = [];
+    const has = (f) => flags.includes(f);
+    const rev = QUESTIONS;
+    if (has("AV-AM") || has("AV-RO")) out.push({ items: rev.V.slice() });
+    if (has("SO-AM") || has("SO-RO") || has("SO-AM-AGR") || has("SO-RO-AGR") || has("SO-INFO-TIM")) {
+      out.push({ items: rev.S.slice() });
+    }
+    if (has("HA-AM") || has("HA-RO")) out.push({ items: rev.H.slice() });
+    if (has("EC-AM-CAP") || has("EC-AM-RUNWAY") || has("EC-AM-CTRL") || has("EC-RO") || has("EC-CRISIS")) {
+      out.push({ items: rev.E.slice() });
+    }
+    if (has("LI-AM") || has("LI-INFO") || has("COMP-AM") || has("COMP-RO") || has("COMP-DIFF")) out.push({ items: rev.L.slice() });
+    if (has("IN-AM")) out.push({ items: rev.C.slice() });
+    return out;
+  }
+
+  
+  const COMP_COPY = {
+    "COMP-OK": { level: "info", title: "Complementariedad", text: "Hay cobertura de los roles mutuos; conviene dejar por escrito quién tendría la última palabra en tomar las decisiones, quién revisa las cifras financieras y quién conviene en dar seguimiento a los plazos." },
+    "COMP-AM": { level: "warn", title: "Complemento flojo", text: "Complemento flojo: comprobar si entre los dos cubren decidir, revisar números y cumplir plazos; si falta alguno, definir cómo se cubre antes de firmar." },
+    "COMP-RO": { level: "bad", title: "Vacío de complemento", text: "Vacío de complemento: no hay cobertura clara de mando, criterio o ejecución. No asociarse hasta definir roles o sumar apoyo." },
+    "COMP-DIFF": { level: "info", title: "Diferencia útil de roles", text: "Hay una diferencia útil de roles (mando o seguimiento). Conviene dejar por escrito quién decide, quién revisa los números y quién da seguimiento a los plazos." }
+  };
+const SOFT_FLAG = {
+    "AV-RO": "Uno queda muy por debajo en valores. El otro puede cubrir la revisión de promesas, información y trato. Queda definido quién la hace.",
+    "SO-RO": "Uno queda muy por debajo en el trato. El otro puede equilibrarlo si baja el tono. Antes de firmar queda dicho quién pide la pausa, con qué frase, cuánto dura y a qué hora exacta se vuelve a hablar ese mismo día (no al día siguiente).",
+    "HA-RO": "Uno queda muy por debajo en cumplir lo pactado. El otro puede cubrir plazos y avisos. Queda definido quién revisa lo pendiente.",
+    "SO-RO-AGR": "Uno confronta cuando se enoja y, en esa misma persona, le cuesta decirlo sin subir el tono. Antes de asociarse, acordar por escrito qué es inaceptable en una discusión (gritos, amenazas o silencio castigador); quién pide la pausa y con qué frase; cuánto dura (por ejemplo 30 minutos) y a qué hora exacta se vuelve a hablar ese mismo día (no al día siguiente).",
+    "EC-RO": "Uno quiere conservar el control total de la empresa y el otro aceptaría ceder el control del directorio a inversionistas. Se escribe quién decide antes de cualquier acuerdo.",
+    "ATT-FAIL": "Respuestas de atención fallidas. Considerar repetir la aplicación."
+  };
+
+  function pairNames(data) {
+    return { nA: (data && data.nombreA) || "A", nB: (data && data.nombreB) || "B" };
+  }
+  function whoHigherBar(data, key) {
+    const { nA, nB } = pairNames(data);
+    const a = data && data.barsA ? Number(data.barsA[key]) : NaN;
+    const b = data && data.barsB ? Number(data.barsB[key]) : NaN;
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    if (a === b) return "ambos";
+    return a > b ? nA : nB;
+  }
+  function joinWho(list) {
+    if (!list || !list.length) return null;
+    if (list.length === 1) return list[0];
+    return list[0] + " y " + list[1];
+  }
+  function whoByFlag(data, code) {
+    const { nA, nB } = pairNames(data);
+    const hitA = !!(data && data.flagsA && data.flagsA.indexOf(code) >= 0);
+    const hitB = !!(data && data.flagsB && data.flagsB.indexOf(code) >= 0);
+    return joinWho([hitA ? nA : null, hitB ? nB : null].filter(Boolean));
+  }
+  function whoBelowBar(data, key, lim) {
+    const { nA, nB } = pairNames(data);
+    const a = data && data.barsA ? Number(data.barsA[key]) : NaN;
+    const b = data && data.barsB ? Number(data.barsB[key]) : NaN;
+    const list = [];
+    if (Number.isFinite(a) && a < lim) list.push(nA);
+    if (Number.isFinite(b) && b < lim) list.push(nB);
+    if (list.length) return joinWho(list);
+    if (Number.isFinite(a) && Number.isFinite(b)) return a <= b ? nA : nB;
+    return null;
+  }
+  function whoOther(data, who) {
+    const { nA, nB } = pairNames(data);
+    if (!who) return null;
+    if (who === nA) return nB;
+    if (who === nB) return nA;
+    return null;
+  }
+  function namedSoft(code, data) {
+    const { nA, nB } = pairNames(data);
+    if (code === "ATT-FAIL") {
+      const who = whoByFlag(data, "ATT-FAIL");
+      return who
+        ? ("En " + who + ", respuestas de atención fallidas. Considerar repetir la aplicación.")
+        : SOFT_FLAG[code];
+    }
+    if (code === "AV-RO") {
+      const b = whoBelowBar(data, "V", 20);
+      const o = whoOther(data, b);
+      return b && o
+        ? (b + " queda muy por debajo en valores. " + o + " puede cubrir la revisión de promesas, información y trato. Queda definido: " + o + " la hace.")
+        : SOFT_FLAG[code];
+    }
+    if (code === "SO-RO") {
+      const b = whoBelowBar(data, "S", 15);
+      const o = whoOther(data, b);
+      return b && o
+        ? (b + " queda muy por debajo en el trato. " + o + " puede equilibrarlo si baja el tono. Antes de firmar queda dicho: " + o + " pide la pausa con una frase acordada, por un tiempo fijo (por ejemplo 30 minutos), y se vuelve a hablar a una hora fijada ese mismo día (no al día siguiente).")
+        : SOFT_FLAG[code];
+    }
+    if (code === "HA-RO") {
+      const b = whoBelowBar(data, "H", 15);
+      const o = whoOther(data, b);
+      return b && o
+        ? (b + " queda muy por debajo en cumplir lo pactado. " + o + " puede cubrir plazos y avisos. Queda definido: " + o + " revisa lo pendiente.")
+        : SOFT_FLAG[code];
+    }
+    if (code === "SO-RO-AGR") {
+      const agrA = data && data.subBarsA ? Number(data.subBarsA.buen_manejo_agresion) : NaN;
+      const agrB = data && data.subBarsB ? Number(data.subBarsB.buen_manejo_agresion) : NaN;
+      const asA = data && data.subBarsA ? Number(data.subBarsA.asertividad) : NaN;
+      const asB = data && data.subBarsB ? Number(data.subBarsB.asertividad) : NaN;
+      const hitA = agrA === 0 && Number.isFinite(asA) && asA <= 50;
+      const hitB = agrB === 0 && Number.isFinite(asB) && asB <= 50;
+      const who = joinWho([hitA ? nA : null, hitB ? nB : null].filter(Boolean));
+      return who
+        ? (who + " confronta cuando se enoja y, en esa misma persona, le cuesta decirlo sin subir el tono. Antes de asociarse, acordar por escrito qué es inaceptable en una discusión (gritos, amenazas o silencio castigador); quién pide la pausa y con qué frase; cuánto dura (por ejemplo 30 minutos) y a qué hora exacta se vuelve a hablar ese mismo día (no al día siguiente).")
+        : SOFT_FLAG[code];
+    }
+    if (code === "EC-RO") {
+      const cA = data && data.ctrlA != null ? Number(data.ctrlA) : NaN;
+      const cB = data && data.ctrlB != null ? Number(data.ctrlB) : NaN;
+      if (!Number.isFinite(cA) || !Number.isFinite(cB) || cA === cB) return SOFT_FLAG[code];
+      const keep = cA < cB ? nA : nB;
+      const cede = cA < cB ? nB : nA;
+      return keep + " quiere conservar el control total de la empresa y " + cede + " aceptaría ceder el control del directorio a inversionistas. Se escribe quién decide antes de cualquier acuerdo.";
+    }
+    return SOFT_FLAG[code] || null;
+  }
+
+  function onlyAttentionFail(flags) {
+    const vetos = ["AV-RO", "SO-RO", "HA-RO", "SO-RO-AGR", "EC-RO", "ATT-FAIL"];
+    const hit = vetos.filter((f) => (flags || []).indexOf(f) >= 0);
+    return hit.length === 1 && hit[0] === "ATT-FAIL";
+  }
+
+  function comboTextVer3(I, C_comp) {
+    if (I == null || C_comp == null) return null;
+    if (!Number.isFinite(Number(I)) || !Number.isFinite(Number(C_comp))) return null;
+    const iAlto = Number(I) >= 60;
+    const cAlto = Number(C_comp) >= 60;
+    if (iAlto && cAlto) return "Alineados y las partes cubren mutuamente los diferentes roles.";
+    if (iAlto && !cAlto) return "Son compatibles, pero si una parte tiene debilidades la otra no las puede cubrir.";
+    if (!iAlto && cAlto) return "Las partes se complementan en sus roles; pero existe fricción pues no hay compatibilidad.";
+    return "No hay compatibilidad ni complementariedad suficiente.";
+  }
+
+  function sealParts(flags, data) {
+    const has = (f) => flags.includes(f);
+    // ATT-FAIL manda: si está, es el único texto del sello (con o sin otros vetos).
+    if (has("ATT-FAIL")) {
+      return ["Señal de atención. Se sugiere repetir la aplicación."];
+    }
+    const parts = [];
+    if (has("AV-RO") || has("SO-RO") || has("HA-RO")) {
+      parts.push("Si una parte queda baja en estas subhabilidades, la otra puede compensar esas debilidades.");
+    }
+    if (has("SO-RO-AGR")) {
+      parts.push("Cuando una parte maneja la agresividad confrontando, la otra parte intenta hacerla entrar en razón, manteniendo la calma. Eso se acuerda antes de firmar. Esta pareja no se entrega como lista.");
+    }
+    if (has("EC-RO")) {
+      parts.push("Uno quiere conservar el control total de la empresa y el otro aceptaría ceder el control del directorio a inversionistas. Eso se escribe antes de firmar. Esta pareja no se entrega como lista.");
+    }
+    return parts.length ? parts : ["No apto para asociarse. Revisar antes de entregar."];
+  }
+
+  function bulletsBlock(title, lines) {
+    if (!lines || !lines.length) return "";
+    const lis = lines.map((t) => "<li>" + t + "</li>").join("");
+    if (!title) return "<ul class=\"note-bullets\">" + lis + "</ul>";
+    return "<div class=\"note-block\"><b>" + title + "</b><ul class=\"note-bullets\">" + lis + "</ul></div>";
+  }
+
+  function fillNoteBox(el, lines) {
+    if (!el) return;
+    if (!lines || !lines.length) {
+      el.textContent = "";
+      return;
+    }
+    if (lines.length === 1) {
+      el.textContent = lines[0];
+      return;
+    }
+    el.innerHTML = bulletsBlock("", lines);
+  }
+
+  function isFollowUpQuestion(part) {
+    const s = String(part || "").trim();
+    if (!s) return false;
+    if (/^[¿]/.test(s)) return true;
+    if (/\?\s*$/.test(s) && /^(Which|What|How|Who|When|Where|Why|Cu[aá]l|Qu[eé]|C[oó]mo|Qui[eé]n)\b/i.test(s)) return true;
+    return false;
+  }
+
+  /** Separa hallazgo / acción; la pregunta de seguimiento (¿…?) se queda con el hecho. */
+  function splitSignalLines(text) {
+    const t = String(text || "").trim();
+    if (!t) return [];
+    let parts = t.split(/(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑÜ¿«"])/);
+    if (parts.length === 1) {
+      const m = t.match(/^(.+?);\s+((?:conviene|acordar|antes|definir|comprobar|no asociarse|ask|agree|write|before|consider|put|check|do not).+)$/i);
+      if (m) {
+        let a = m[1].trim();
+        let b = m[2].trim();
+        if (!/[.!?…]$/.test(a)) a += ".";
+        b = b.charAt(0).toUpperCase() + b.slice(1);
+        parts = [a, b];
+      }
+    }
+    const merged = [];
+    parts.map((s) => s.trim()).filter(Boolean).forEach((p) => {
+      if (merged.length && isFollowUpQuestion(p)) {
+        merged[merged.length - 1] = merged[merged.length - 1] + " " + p;
+      } else {
+        merged.push(p);
+      }
+    });
+    return merged;
+  }
+
+  function signalHtml(title, text) {
+    const lines = splitSignalLines(text);
+    if (lines.length <= 1) {
+      return "<strong>" + title + ".</strong> " + (lines[0] || text || "");
+    }
+    return "<strong>" + title + ".</strong><ul class=\"note-bullets\">" +
+      lines.map((l) => "<li>" + l + "</li>").join("") +
+      "</ul>";
+  }
+
+function flagText(code, data) {
+    const c = FLAG_COPY[code] || COMP_COPY[code];
+    if (!c && !SOFT_FLAG[code]) return { level: "warn", title: code, text: "Revisar esta bandera con el revisor." };
+    if (SOFT_FLAG[code]) {
+      return { level: (c && c.level) || "bad", title: (c && c.title) || code, text: namedSoft(code, data) };
+    }
+    if (code === "EC-CRISIS") {
+      const a = e10Label(data.crisisA);
+      const b = e10Label(data.crisisB);
+      const { nA, nB } = pairNames(data);
+      const tpl = "Ante una crisis de caja, " + nA + " haría primero: {crisisA}; " + nB + " haría primero: {crisisB}. ¿Cuál de las dos harían juntos y quién decide?";
+      return { level: "info", title: c.title, text: tpl.replace("{crisisA}", a).replace("{crisisB}", b) };
+    }
+    if (code === "LI-INFO") {
+      const { nA, nB } = pairNames(data);
+      const lA = data && data.barsA ? Number(data.barsA.L) : NaN;
+      const lB = data && data.barsB ? Number(data.barsB.L) : NaN;
+      const who = (Number.isFinite(lA) && Number.isFinite(lB) && lB > lA) ? nB
+        : (Number.isFinite(lA) && Number.isFinite(lB) && lA > lB) ? nA
+        : null;
+      const ambosBien = Number.isFinite(lA) && Number.isFinite(lB) && Math.min(lA, lB) >= 60;
+      const text = who
+        ? (ambosBien
+          ? ("Hay cobertura de liderazgo en los dos; " + who + " queda más arriba. Antes de operar juntos, dejar por escrito quién decide el día a día y quién ejecuta, para no chocar.")
+          : ("Hay cobertura de liderazgo en " + who + ". Antes de operar juntos, dejar por escrito quién decide el día a día y quién ejecuta, para no chocar."))
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "COMP-OK") {
+      const lead = whoHigherBar(data, "L");
+      const nums = whoHigherBar(data, "C");
+      const plazos = whoHigherBar(data, "H");
+      const role = (who, uno, dos) => (who === "ambos" ? dos : (who + " " + uno));
+      if (lead && nums && plazos) {
+        return {
+          level: c.level,
+          title: c.title,
+          text: "Hay cobertura de los roles mutuos; conviene dejar por escrito que " +
+            role(lead, "tendría la última palabra en tomar las decisiones", "ambos tendrían la última palabra en tomar las decisiones") + ", " +
+            role(nums, "revisa las cifras financieras", "ambos revisan las cifras financieras") + " y " +
+            role(plazos, "conviene en dar seguimiento a los plazos", "ambos convienen en dar seguimiento a los plazos") + "."
+        };
+      }
+      return { level: c.level, title: c.title, text: c.text };
+    }
+    if (code === "COMP-DIFF") {
+      const { nA, nB } = pairNames(data);
+      return {
+        level: c.level,
+        title: c.title,
+        text: "Entre " + nA + " y " + nB + " hay una diferencia útil de roles (mando o seguimiento). Conviene dejar por escrito quién decide, quién revisa los números y quién da seguimiento a los plazos."
+      };
+    }
+    if (code === "COMP-AM") {
+      const { nA, nB } = pairNames(data);
+      return {
+        level: c.level,
+        title: c.title,
+        text: "Entre " + nA + " y " + nB + " el complemento queda flojo: comprobar si entre los dos cubren decidir, revisar números y cumplir plazos; si falta alguno, definir cómo se cubre antes de firmar."
+      };
+    }
+    if (code === "COMP-RO") {
+      const { nA, nB } = pairNames(data);
+      return {
+        level: c.level,
+        title: c.title,
+        text: "Entre " + nA + " y " + nB + " hay vacío de complemento: no hay cobertura clara de mando, criterio o ejecución. No asociarse hasta definir roles o sumar apoyo."
+      };
+    }
+    if (code === "ATT-INFO") {
+      const who = whoByFlag(data, "ATT-INFO");
+      const text = who
+        ? ("En " + who + ", una de las dos respuestas de atención no coincidió. Nota informativa para el profesional; no bloquea la entrega.")
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "SO-INFO-TIM") {
+      const { nA, nB } = pairNames(data);
+      const tA = data && data.subBarsA ? Number(data.subBarsA.buen_manejo_timidez) : NaN;
+      const tB = data && data.subBarsB ? Number(data.subBarsB.buen_manejo_timidez) : NaN;
+      const hitA = Number.isFinite(tA) && tA === 0;
+      const hitB = Number.isFinite(tB) && tB === 0;
+      const both = hitA && hitB;
+      const who = both ? (nA + " y " + nB) : hitA ? nA : hitB ? nB : null;
+      const text = who
+        ? (who + (both ? " tienden a decir «sí» cuando deberían decir «no»" : " tiende a decir «sí» cuando debería decir «no»") + ". Definir cómo se piden y se reciben los «no» en la sociedad.")
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "SO-AM-AGR") {
+      const { nA, nB } = pairNames(data);
+      const agrA = data && data.subBarsA ? Number(data.subBarsA.buen_manejo_agresion) : NaN;
+      const agrB = data && data.subBarsB ? Number(data.subBarsB.buen_manejo_agresion) : NaN;
+      const list = [];
+      if (Number.isFinite(agrA) && agrA < 40) list.push(nA);
+      if (Number.isFinite(agrB) && agrB < 40) list.push(nB);
+      const who = joinWho(list);
+      const text = who
+        ? ("Hay señal de dureza o escalada en el manejo del enojo en " + who + ". Acordar por escrito qué es inaceptable en una discusión (gritos, amenazas o silencio castigador); quién pide la pausa y con qué frase; cuánto dura (por ejemplo 30 minutos) y a qué hora exacta se vuelve a hablar ese mismo día (no al día siguiente).")
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "EC-AM-CAP") {
+      const { nA, nB } = pairNames(data);
+      const capA = data && data.capA != null ? Number(data.capA) : (data && data.ecoA ? Number(data.ecoA.CAP) : NaN);
+      const capB = data && data.capB != null ? Number(data.capB) : (data && data.ecoB ? Number(data.ecoB.CAP) : NaN);
+      const who = (Number.isFinite(capA) && Number.isFinite(capB) && capA !== capB)
+        ? (capA > capB ? nA : nB)
+        : null;
+      const other = who === nA ? nB : who === nB ? nA : null;
+      const text = who && other
+        ? (who + " tiene capacidad para perder bastante más que " + other + ". Acordar temprano salarios, quién cubre faltantes de caja y cómo afecta eso al reparto de participación.")
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "VAL-EXT") {
+      const who = whoByFlag(data, "VAL-EXT");
+      const text = who
+        ? ("En " + who + ", perfil muy favorable en integridad y hábitos. En la entrevista, pedir 2 o 3 hechos concretos (una promesa cumplida, un plazo real) antes de aprobar el reporte. (Solo visible para el profesional.)")
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "AV-AM" || code === "SO-AM" || code === "HA-AM") {
+      const key = code === "AV-AM" ? "V" : code === "SO-AM" ? "S" : "H";
+      const { nA, nB } = pairNames(data);
+      const a = data && data.barsA ? Number(data.barsA[key]) : NaN;
+      const b = data && data.barsB ? Number(data.barsB[key]) : NaN;
+      const who = (Number.isFinite(a) && Number.isFinite(b) && a !== b) ? (a < b ? nA : nB) : null;
+      const lead = {
+        "AV-AM": "Hay una señal en valores/integridad",
+        "SO-AM": "Hay una señal socioemocional",
+        "HA-AM": "Hay una señal en hábitos de cumplimiento y cooperación"
+      };
+      const tail = {
+        "AV-AM": "Conviene hablar con franqueza de promesas, información y trato justo.",
+        "SO-AM": "Acordar cómo bajan el tono bajo presión y, por escrito, quién pide la pausa, con qué frase, cuánto dura y a qué hora exacta se vuelve a hablar ese mismo día (no al día siguiente).",
+        "HA-AM": "Conviene revisar plazos, lo pactado y el trabajo en equipo, y dejar claro quién da seguimiento."
+      };
+      const text = who
+        ? (lead[code] + " (piso bajo o diferencia marcada). En " + who + " el puntaje queda más bajo. " + tail[code])
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "IN-AM") {
+      const { nA, nB } = pairNames(data);
+      const aC = data && data.aciertosA != null ? Number(data.aciertosA) : NaN;
+      const bC = data && data.aciertosB != null ? Number(data.aciertosB) : NaN;
+      const barA = data && data.barsA ? Number(data.barsA.C) : NaN;
+      const barB = data && data.barsB ? Number(data.barsB.C) : NaN;
+      let bajo = null;
+      if (Number.isFinite(aC) && Number.isFinite(bC) && aC !== bC) bajo = aC < bC ? nA : nB;
+      else if (Number.isFinite(barA) && Number.isFinite(barB) && barA !== barB) bajo = barA < barB ? nA : nB;
+      const ambosBien = Number.isFinite(barA) && Number.isFinite(barB) && Math.min(barA, barB) >= 60;
+      const text = bajo
+        ? (ambosBien
+          ? ("Hay una brecha de criterio/razonamiento de al menos 2 ítems. " + bajo + " queda con menos aciertos. Los dos llegan a un nivel usable; al decidir (precio, contratar, crédito o un cliente grande) conviene más tiempo y apoyarse en números o un caso concreto, no solo en la idea.")
+          : ("Hay una brecha de criterio/razonamiento de al menos 2 ítems. " + bajo + " queda con menos aciertos. No invalida la pareja sola, pero al decidir (precio, contratar, crédito o un cliente grande) conviene más tiempo y apoyarse en números o un caso concreto, no solo en la idea."))
+        : c.text;
+      return { level: c.level, title: c.title, text: text };
+    }
+    if (code === "EC-AM-CTRL") {
+      const { nA, nB } = pairNames(data);
+      const cA = data && data.ctrlA != null ? Number(data.ctrlA) : NaN;
+      const cB = data && data.ctrlB != null ? Number(data.ctrlB) : NaN;
+      if (!Number.isFinite(cA) || !Number.isFinite(cB) || cA === cB) return c;
+      const keep = cA < cB ? nA : nB;
+      const cede = cA < cB ? nB : nA;
+      return {
+        level: c.level,
+        title: c.title,
+        text: keep + " cedería menos propiedad de la empresa a cambio de crecer con capital externo; " + cede + " cedería más propiedad de la empresa. Antes de buscar capital, decidir si se aceptan inversionistas externos y en qué condiciones."
+      };
+    }
+    return c;
+  }
+
+  const SHADOW_FLAG = {
+    "EC-AM-PERD": "En la pregunta de cerrar el conflicto o ir a juicio, eligen opciones muy distintas.",
+    "EC-INFO-ESCAL": "Aceptaría un pago seguro muy alto y, en la crisis de caja, aportaría dinero propio.",
+    "EC-AM-AGEN": "Pide menos certeza de éxito cuando el dinero en riesgo es del socio.",
+    "EC-INFO-AGEN-NEG": "Pide más certeza de éxito cuando el dinero en riesgo es del socio.",
+    "EC-INC-CAP": "Dijo que no podría perder ahorros y, a la vez, aportaría un monto alto.",
+    "EC-AM-BASE": "Capital y evidencia quedan en los niveles más bajos. Contrastar aportes y referencias antes de firmar.",
+    "EC-OVER": "Marcó dos o más conceptos que no existen.",
+    "EC-INFO-OVER": "Marcó un concepto que no existe.",
+    "EC-INC-KNOW": "Marcó conceptos que no existen y dice que puede mostrar resultados verificables. Conviene pedir referencias."
+  };
+
+  const E13L = ["10 % o menos", "20 %", "30 %", "40 %", "50 %", "60 % o más"];
+  const PERSON_SHADOW = {
+    "EC-INFO-ESCAL": 1, "EC-AM-AGEN": 1, "EC-INFO-AGEN-NEG": 1, "EC-INC-CAP": 1,
+    "EC-OVER": 1, "EC-INFO-OVER": 1, "EC-INC-KNOW": 1
+  };
+
+  function renderShadow(sh, nombreA, nombreB) {
+    const box = $("shadowBox");
+    if (!box) return;
+    if (!sh) {
+      box.textContent = "Preguntas nuevas: sin lectura. El índice y el complemento no cambian.";
+      return;
+    }
+    const dar = (p) => (p && p.i13 != null && E13L[p.i13]) ? E13L[p.i13] : "—";
+    const pairFlags = (sh.flags || []).filter((f, i, arr) => arr.indexOf(f) === i && !PERSON_SHADOW[f] && SHADOW_FLAG[f]);
+    const linesOf = (p) => {
+      const has = {};
+      ((p && p.flags) || []).forEach((f) => { if (PERSON_SHADOW[f]) has[f] = 1; });
+      if (has["EC-INC-KNOW"]) { delete has["EC-OVER"]; delete has["EC-INFO-OVER"]; }
+      return Object.keys(has).filter((f) => SHADOW_FLAG[f]).map((f) => SHADOW_FLAG[f]);
+    };
+    const pairLines = [nombreA + " daría " + dar(sh.A) + " y " + nombreB + " daría " + dar(sh.B) + " de participación en la empresa a quien aporta trabajo y conocimiento."]
+      .concat(pairFlags.map((f) => SHADOW_FLAG[f]));
+    box.innerHTML =
+      bulletsBlock("Los dos.", pairLines) +
+      bulletsBlock(nombreA + ".", linesOf(sh.A)) +
+      bulletsBlock(nombreB + ".", linesOf(sh.B));
+  }
+
+  function render(data) {
+    $("loadErr").hidden = true;
+    $("sheet").hidden = false;
+    const { nombreA, nombreB, barsA, barsB, pair, source } = data;
+    const rawFlags = pair.flags || [];
+    const flags = rawFlags.slice();
+    if (!flags.includes("EC-CRISIS")) flags.push("EC-CRISIS");
+    const attFail = rawFlags.indexOf("ATT-FAIL") >= 0;
+    const hardSeal = !!pair.no_apto_socios && !onlyAttentionFail(rawFlags);
+    const band = pair.band || "—";
+    const I = pair.I;
+
+    $("nameA").textContent = nombreA;
+    $("nameB").textContent = nombreB;
+    const avA = data.aversionA != null ? data.aversionA : (data.raA == null ? null : 100 - data.raA);
+    const avB = data.aversionB != null ? data.aversionB : (data.raB == null ? null : 100 - data.raB);
+    $("riskA").textContent = "Predisposición al riesgo: " + fmt(avA == null ? null : 100 - avA);
+    $("riskB").textContent = "Predisposición al riesgo: " + fmt(avB == null ? null : 100 - avB);
+    $("legA").textContent = nombreA || "A";
+    $("legB").textContent = nombreB || "B";
+    $("badgeBand").textContent = band;
+    $("badgeI").textContent = I == null ? "Índice de compatibilidad: —" : ("Índice de compatibilidad: " + fmtI(I));
+    const Cc = pair.C_comp;
+    const CcBand = pair.C_comp_band || "—";
+    const badgeC = $("badgeC");
+    const badgeCBand = $("badgeCBand");
+    if (badgeCBand) badgeCBand.textContent = Cc == null ? "—" : CcBand;
+    if (badgeC) badgeC.textContent = Cc == null ? "Índice de complementariedad: —" : ("Índice de complementariedad: " + fmtI(Cc));
+    const capaBox = $("capaBox");
+    if (capaBox) {
+      const bits = [];
+      if (attFail || hardSeal) Array.prototype.push.apply(bits, sealParts(rawFlags, data));
+      else {
+        const combo = comboTextVer3(I, Cc) || pair.combo_text;
+        if (combo) bits.push(combo);
+      }
+      capaBox.hidden = bits.length === 0;
+      fillNoteBox(capaBox, bits);
+      if (attFail || hardSeal) capaBox.style.background = "#fef2f2";
+      else capaBox.style.background = "";
+    }
+    renderShadow(data.shadow, nombreA, nombreB);
+    $("iflCurveInline").textContent = I == null ? "—" : fmtI(I);
+
+    const badge = $("badge");
+    badge.className = "badge";
+    if (band === "Alta") badge.classList.add("alta");
+    if (band === "Reservada" || band === "Baja") badge.classList.add("baja");
+    const badgeAlert = $("badgeAlert");
+    if (badgeAlert) {
+      badgeAlert.className = "alert-word" + (attFail ? " on" : "");
+    }
+
+    const box = $("bandBox");
+    box.className = "band-box";
+    if (band === "Alta") box.classList.add("alta");
+    if (band === "Reservada" || band === "Baja") box.classList.add(band.toLowerCase());
+    box.textContent = BAND_TEXT[band] || "Revisar señales y conversar antes de acuerdos formales.";
+
+    const rows = $("rows");
+    rows.innerHTML = "";
+    DOMAINS.forEach((d) => {
+      const a = barsA[d.k];
+      const b = barsB[d.k];
+      const sd = pair.S ? pair.S[d.k] : null;
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML =
+        '<div class="name">' + d.name + ' <span class="weight">' + d.w + '</span></div>' +
+        '<div class="bars">' +
+          '<div class="bar-line"><div class="track"><div class="fill ana" style="width:' + (a || 0) + '%"></div></div><span class="bar-num ana">' + fmt(a) + '</span></div>' +
+          '<div class="bar-line"><div class="track"><div class="fill luis" style="width:' + (b || 0) + '%"></div></div><span class="bar-num luis">' + fmt(b) + '</span></div>' +
+        '</div>' +
+        '<div class="score">' + (sd == null ? "—" : fmt(sd)) + '</div>';
+      rows.appendChild(row);
+    });
+
+    const sig = $("signals");
+    sig.innerHTML = "";
+    const ctrlEl = document.createElement("div");
+    ctrlEl.className = "signal";
+    ctrlEl.innerHTML = "<strong>Cuánta propiedad cederían a cambio de crecimiento.</strong> " + e08Line(nombreA, nombreB, data.ctrlA, data.ctrlB);
+    sig.appendChild(ctrlEl);
+    const showFlags = flags.filter((f) => f !== "EC-OK");
+    if (!showFlags.length) {
+      const empty = document.createElement("div");
+      empty.className = "signal";
+      empty.innerHTML = "<strong>Sin señales fuertes.</strong> Mantener la conversación de roles y caja de todos modos.";
+      sig.appendChild(empty);
+    } else {
+      showFlags.forEach((f) => {
+        const c = flagText(f, data);
+        const el = document.createElement("div");
+        el.className = "signal " + (c.level === "bad" ? "bad" : c.level === "warn" ? "warn" : "") + (f === "ATT-FAIL" ? " att-fail" : "");
+        el.innerHTML = signalHtml(c.title, c.text);
+        sig.appendChild(el);
+      });
+    }
+
+    const recHost = $("recs");
+    const recs = domainRecs(barsA, barsB, nombreA, nombreB, flags);
+    const stateClass = { "Bien": "st-bien", "A revisar": "st-rev", "En piso": "st-piso" };
+    const stateLabel = { "Bien": "Positivo", "A revisar": "Por revisar", "En piso": "Baja relación" };
+    recHost.innerHTML = "<h2>Recomendaciones por dominio</h2>" + recs.map((r) =>
+      "<h3 class=\"" + (stateClass[r.state] || "") + "\">" + r.title + " · " + (stateLabel[r.state] || r.state) + "</h3><ul>" + r.items.map((i) => "<li>" + i + "</li>").join("") + "</ul>"
+    ).join("");
+
+    const qs = [];
+    flaggedRecs(flags).forEach((r) => r.items.forEach((i) => {
+      const q = i.endsWith("?") ? i : (i.replace(/\.$/, "") + "?");
+      if (qs.indexOf(q) < 0) qs.push(q);
+    }));
+    $("questions").innerHTML = qs.map((q) => "<li>" + q + "</li>").join("");
+
+    const needRoles = flags.some((f) => /LI-|COMP-/.test(f));
+    $("actions").innerHTML =
+      "<div>Sugerir una reunión para la pareja: <span class=\"yes\">Sí</span></div>" +
+      "<div>Firmar sociedad: <span class=\"yes\">A decisión de los participantes</span></div>" +
+      "<div>Dejar roles por escrito antes de firmar: <span class=\"" + (needRoles ? "yes" : "no") + "\">" + (needRoles ? "Recomendable" : "Opcional") + "</span></div>" +
+      "<div>Repetir la evaluación (por falta de atención): <span class=\"" + (attFail ? "yes" : "no") + "\">" + (attFail ? "Recomendable" : "No aplica") + "</span></div>";
+
+    $("footSource").textContent = source === "hit"
+      ? "Origen: Hit (perfiles individuales emparejados)."
+      : (source === "smoke" ? "Ejemplo ilustrativo." : "Origen: sesión local.");
+
+    setMarker(I == null ? 0 : I);
+    window.__matchI = I;
+  }
+
+  function loadFromDemo() {
+    try {
+      const raw = sessionStorage.getItem("matchDemo.lastReport");
+      if (!raw) throw new Error("No hay pareja cargada. Use Emparejar perfiles Match Capas.");
+      const data = JSON.parse(raw);
+      if (!data.pair) throw new Error("Payload incompleto.");
+      if (data.crisisA == null && data.ecoA && data.ecoA.CRISIS != null) data.crisisA = data.ecoA.CRISIS;
+      if (data.crisisB == null && data.ecoB && data.ecoB.CRISIS != null) data.crisisB = data.ecoB.CRISIS;
+      render(data);
+    } catch (e) {
+      $("sheet").hidden = true;
+      $("loadErr").hidden = false;
+      $("loadErr").textContent = e.message || String(e);
+    }
+  }
+
+  $("btnEmparejar").onclick = () => { location.href = "match-pair-es.html"; };
+  $("btnFromDemo").onclick = loadFromDemo;
+  $("btnPrint").onclick = () => window.print();
+  window.addEventListener("resize", function () {
+    if (window.__matchI != null) setMarker(window.__matchI);
+  });
+
+  const q = new URLSearchParams(location.search);
+  if (q.get("from") === "storage" || sessionStorage.getItem("matchDemo.lastReport")) loadFromDemo();
+  else {
+    $("sheet").hidden = true;
+    $("loadErr").hidden = false;
+    $("loadErr").innerHTML = 'Primero empareje dos perfiles en <a href="match-pair-es.html">Emparejar Match Ver 3</a>.';
+  }
+})();
+  </script>
+</body>
+</html>
