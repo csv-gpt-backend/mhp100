@@ -38,8 +38,32 @@ function codeLang(codigo) {
 
 function displayName(attempt, resultados) {
   const r = resultados || {};
-  const joined = [r.nombre_pila, r.apellido].filter(Boolean).join(" ").trim();
-  return joined || attempt.nombre || attempt.codigo || "—";
+  const pila = String(r.nombre_pila || "").trim();
+  const ape = String(r.apellido || "").trim();
+  if (ape && pila) return `${ape}, ${pila}`.trim();
+  if (ape) return ape;
+  if (pila) return pila;
+  // Intentos viejos: attempts.nombre a veces trae "NOMBRE APELLIDO" en una línea
+  const one = String(attempt.nombre || "").trim();
+  if (one) {
+    const parts = one.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      const last = parts[parts.length - 1];
+      const first = parts.slice(0, -1).join(" ");
+      return `${last}, ${first}`;
+    }
+    return one;
+  }
+  return attempt.codigo || "—";
+}
+
+function sortKeyApellido(nombreDisplay, resultados, attempt) {
+  const r = resultados || {};
+  const ape = String(r.apellido || "").trim();
+  if (ape) return ape.toUpperCase();
+  const fromDisplay = String(nombreDisplay || "").split(",")[0].trim();
+  if (fromDisplay) return fromDisplay.toUpperCase();
+  return String(attempt.nombre || attempt.codigo || "").toUpperCase();
 }
 
 function hasPlayProfile(resultados) {
@@ -53,9 +77,13 @@ function hasPlayProfile(resultados) {
 
 function rowToListItem(row) {
   const res = asObject(row.resultados) || {};
+  const nombre = displayName(row, res);
   return {
     codigo: row.codigo,
-    nombre: displayName(row, res),
+    nombre,
+    apellido: String(res.apellido || "").trim() || null,
+    nombre_pila: String(res.nombre_pila || "").trim() || null,
+    sortKey: sortKeyApellido(nombre, res, row),
     institucion: row.institucion || null,
     fecha: row.created_at || null,
     idioma: String(res.idioma || codeLang(row.codigo) || "").toUpperCase() || null,
@@ -96,14 +124,21 @@ async function listPlayProfiles(limit, idioma, q) {
     });
   }
 
-  // Más recientes primero en la UI
-  rows.sort((a, b) => {
-    const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
-    const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
-    return tb - ta;
+  // Orden alfabético por apellido (luego nombre / código)
+  const items = rows.map(rowToListItem);
+  items.sort((a, b) => {
+    const ka = String(a.sortKey || a.nombre || "").toUpperCase();
+    const kb = String(b.sortKey || b.nombre || "").toUpperCase();
+    if (ka < kb) return -1;
+    if (ka > kb) return 1;
+    const na = String(a.nombre || "").toUpperCase();
+    const nb = String(b.nombre || "").toUpperCase();
+    if (na < nb) return -1;
+    if (na > nb) return 1;
+    return String(a.codigo || "").localeCompare(String(b.codigo || ""));
   });
 
-  return rows.map(rowToListItem);
+  return items;
 }
 
 async function latestPlayAttempt(codigo) {
