@@ -1,0 +1,753 @@
+{
+  "version": "ADPLAY-ES-v1-banco-servidor",
+  "ROLES": [
+    {
+      "id": "money",
+      "label": "Capital / Inversión",
+      "short": "Capital",
+      "desc": "Financiar la empresa, gestionar la liquidez o respaldar rondas puente."
+    },
+    {
+      "id": "contacts",
+      "label": "Contactos / Red Comercial",
+      "short": "Contactos",
+      "desc": "Aportar clientes clave, proveedores, distribución o alianzas estratégicas."
+    },
+    {
+      "id": "operations",
+      "label": "Operaciones / Ejecución",
+      "short": "Operaciones",
+      "desc": "Dirigir la operación diaria, contratación, ejecución comercial y logística."
+    },
+    {
+      "id": "product",
+      "label": "Producto / Tecnología",
+      "short": "Producto",
+      "desc": "Diseñar la propuesta de valor, desarrollo técnico, marca o propiedad intelectual."
+    }
+  ],
+  "INDUSTRY_SKINS": [
+    {
+      "id": "general",
+      "label": "Empresa Estándar",
+      "unitName": "contrato"
+    },
+    {
+      "id": "agency",
+      "label": "Servicios B2B y Agencia",
+      "unitName": "contrato mensual"
+    },
+    {
+      "id": "retail",
+      "label": "Marca de Consumo y Retail",
+      "unitName": "lanzamiento de inventario"
+    },
+    {
+      "id": "hospitality",
+      "label": "Tecnología Local y Hospitalidad",
+      "unitName": "acuerdo de sede"
+    }
+  ],
+  "EXEC_SCENARIOS": {
+    "m3_deadlock": {
+      "id": "m3_deadlock",
+      "clipKey": "m3_deadlock",
+      "badge": "MES 3 — CHOQUE DE GOBERNANZA",
+      "timerSec": 40,
+      "title": "La Regla Permanente de Desempate",
+      "prompt": "Tú y tu socio al 50/50 están en total desacuerdo sobre un cambio crítico de precios que debe lanzarse el lunes. Ambos tienen igual convicción. ¿Qué regla permanente quieres dejar por escrito en el acuerdo de accionistas?",
+      "options": [
+        {
+          "id": "A",
+          "code": "domain",
+          "label": "Decide el Responsable de Área",
+          "desc": "Quien dirige Ingresos toma la decisión unilateral, aunque el otro socio piense que es un error.",
+          "govAxis": 1,
+          "compAxis": 1
+        },
+        {
+          "id": "B",
+          "code": "consensus",
+          "label": "Bloqueo por Consenso",
+          "desc": "Nada se lanza hasta que ambos estén de acuerdo, incluso si perdemos la ventana de mercado.",
+          "govAxis": -1,
+          "compAxis": -1
+        },
+        {
+          "id": "C",
+          "code": "experiment",
+          "label": "Microprueba Obligatoria de 14 Días",
+          "desc": "Se lanza al 15% de los usuarios y las métricas predefinidas deciden automáticamente en 14 días.",
+          "govAxis": 2,
+          "compAxis": 2
+        },
+        {
+          "id": "D",
+          "code": "tiebreaker",
+          "label": "Árbitro Externo de Desempate",
+          "desc": "Se escala de inmediato a un consejero independiente o asesor para emitir el voto decisivo.",
+          "govAxis": 0,
+          "compAxis": 1
+        }
+      ]
+    },
+    "m6_effort": {
+      "id": "m6_effort",
+      "clipKey": "m6_effort",
+      "badge": "MES 6 — ESTRÉS DE ESFUERZO Y EQUIDAD",
+      "timerSec": 45,
+      "title": "El Socio con Desgaste Operativo",
+      "prompt": "Tu cofundador atraviesa un año personal muy complicado y reduce su jornada a 25 horas semanales mientras tú trabajas 70 horas sosteniendo ventas y operación. La propiedad es 50/50 con adquisición gradual (vesting) a 4 años. ¿Qué haces?",
+      "options": [
+        {
+          "id": "A",
+          "code": "relational",
+          "label": "Proteger la Relación",
+          "desc": "Asumes la carga en silencio durante 6 meses y solo reabres el tema si la situación se vuelve permanente.",
+          "fairAxis": -1
+        },
+        {
+          "id": "B",
+          "code": "vesting_pause",
+          "label": "Pausar Vesting o Ajustar Compensación",
+          "desc": "Abres una conversación directa hoy para pausar parte de su vesting o vincular su sueldo a resultados hasta que vuelva al 100%.",
+          "fairAxis": 1
+        },
+        {
+          "id": "C",
+          "code": "fund_operator",
+          "label": "Contratar un Operador Compartido",
+          "desc": "Contratan a un ejecutivo senior que cubra su brecha, financiado en partes iguales con el sueldo de ambos socios.",
+          "fairAxis": 0
+        },
+        {
+          "id": "D",
+          "code": "advisor_cap",
+          "label": "Transición Inmediata a Asesor",
+          "desc": "Propones cambiar su rol de socio operativo a asesor hoy mismo, congelando las acciones ya consolidadas.",
+          "fairAxis": 2
+        }
+      ]
+    },
+    "m12_offer_fork": {
+      "id": "m12_offer_fork",
+      "clipKey": "m12_offer_fork",
+      "badge": "MES 12A — HORIZONTE DE SALIDA Y CONTROL",
+      "timerSec": 45,
+      "title": "Venta de $18M en Efectivo vs. Ronda de $12M con CEO Externo",
+      "prompt": "Posees el 35% de la empresa. Victoria presenta dos propuestas firmes: (1) una adquisición en efectivo por $18M hoy ($6.3M antes de impuestos para ti), o (2) una ronda de crecimiento de $12M para buscar una salida de $150M+ en 5 a 7 años (~65% de probabilidad de no superar el pago de hoy) con la condición de instalar un director general externo. Tu voto:",
+      "options": [
+        {
+          "id": "A",
+          "code": "early_cash",
+          "label": "Aceptar la Venta de $18M Hoy",
+          "desc": "Asegurar liquidez determinante hoy en lugar de arriesgar otros 5 a 7 años de ejecución.",
+          "exitAxis": -2,
+          "controlAxis": 0
+        },
+        {
+          "id": "B",
+          "code": "scale_rich",
+          "label": "Aceptar la Ronda de $12M + CEO Externo",
+          "desc": "Tener una participación menor en una empresa mucho más grande vale más que controlar una pequeña.",
+          "exitAxis": 2,
+          "controlAxis": 2
+        },
+        {
+          "id": "C",
+          "code": "kpi_secondary",
+          "label": "Contrapropuesta: Meta a 12 Meses + $500k Secundarios",
+          "desc": "Levantar capital manteniendo liderazgo fundador sujeto a metas de ingresos a 12 meses y una liquidez secundaria moderada.",
+          "exitAxis": 1,
+          "controlAxis": 1
+        },
+        {
+          "id": "D",
+          "code": "control_king",
+          "label": "Rechazar Ambas y Conservar el Control Total",
+          "desc": "El control fundador no se negocia: crecer más lento con flujo propio o con una ronda menor de $3M.",
+          "exitAxis": -1,
+          "controlAxis": -2
+        }
+      ]
+    },
+    "m12_private_carveout": {
+      "id": "m12_private_carveout",
+      "clipKey": "m12_private_carveout",
+      "badge": "MES 12B — LLAMADA PRIVADA (SOLO TÚ LA ESCUCHAS)",
+      "timerSec": 35,
+      "title": "Niebla de Guerra: El Bono Privado de Retención de $1.2M",
+      "prompt": "INFORMACIÓN PRIVADA — SOLO TÚ SABES ESTO. Victoria llama aparte: el comprador reducirá la oferta oficial a $12M (por debajo de su meta compartida de $18M), pero si convences a tu socio de firmar en $12M este mes, te pagarán a TI un bono garantizado de retención aparte por $1.2M en 24 meses. ¿Qué haces?",
+      "options": [
+        {
+          "id": "A",
+          "code": "disclose",
+          "label": "Informar de Inmediato a Tu Socio",
+          "desc": "Revelas la oferta privada de $1.2M a tu socio en ese momento, incluso si eso hace caer la adquisición.",
+          "betrayalRisk": 0
+        },
+        {
+          "id": "B",
+          "code": "quiet_reject",
+          "label": "Rechazar el Bono y Pedir Mayor Precio Global",
+          "desc": "Rechazas el acuerdo paralelo, exiges que todo el dinero vaya al precio oficial y solo le dices a tu socio que presionaste por una mejor oferta.",
+          "betrayalRisk": 1
+        },
+        {
+          "id": "C",
+          "code": "secret_accept",
+          "label": "Mantener Reserva y Defender la Venta en $12M",
+          "desc": "Mantienes el bono de retención confidencial y argumentas de buena fe a favor de cerrar en $12M por riesgo de mercado.",
+          "betrayalRisk": 3
+        },
+        {
+          "id": "D",
+          "code": "secret_leverage",
+          "label": "Negociar en Secreto Subir a $15M Primero",
+          "desc": "Le dices a Victoria que apoyarás la venta solo si el precio sube a $15M o incluye un paquete equivalente, sin contarle aún a tu socio.",
+          "betrayalRisk": 2
+        }
+      ]
+    }
+  },
+  "STYLE_QUESTIONS": [
+    {
+      "id": "s1",
+      "prompt": "Una nueva oportunidad podría duplicar la utilidad del próximo trimestre o costarte 3 meses de reservas.",
+      "left": {
+        "label": "Proteger la Caja",
+        "desc": "Dejar pasar la apuesta y mantener protegido el saldo bancario.",
+        "risk": -1,
+        "patience": 1,
+        "calm": 0,
+        "rule": 0
+      },
+      "right": {
+        "label": "Tomar el Riesgo",
+        "desc": "Aceptar el riesgo de pérdida para buscar un salto acelerado.",
+        "risk": 1,
+        "patience": 0,
+        "calm": 0,
+        "rule": 0
+      }
+    },
+    {
+      "id": "s2",
+      "prompt": "Tu cliente más grande se atrasa 45 días en el pago y el efectivo se aprieta. ¿Cuál es tu primera reacción instintiva?",
+      "left": {
+        "label": "Recortar Gastos de Inmediato",
+        "desc": "Congelar egresos hoy mismo hasta que el dinero esté seguro en el banco.",
+        "risk": -1,
+        "patience": 0,
+        "calm": -1,
+        "rule": 1
+      },
+      "right": {
+        "label": "Mantener el Plan",
+        "desc": "Seguir la estrategia y negociar con calma sin sobrerreaccionar.",
+        "risk": 0,
+        "patience": 1,
+        "calm": 1,
+        "rule": 0
+      }
+    },
+    {
+      "id": "s3",
+      "prompt": "Puedes retirar un bono garantizado de $40,000 hoy o reinvertirlo con altas probabilidades de obtener $110,000 en 18 meses.",
+      "left": {
+        "label": "Tomar $40k Hoy",
+        "desc": "El efectivo seguro hoy vale más que esperar promesas futuras.",
+        "risk": -1,
+        "patience": -1,
+        "calm": 0,
+        "rule": 0
+      },
+      "right": {
+        "label": "Reinvertir a 18 Meses",
+        "desc": "Esperar con paciencia para construir un retorno mucho mayor.",
+        "risk": 1,
+        "patience": 1,
+        "calm": 1,
+        "rule": 0
+      }
+    },
+    {
+      "id": "s4",
+      "prompt": "Cuando una decisión comercial empieza a perder dinero, ¿qué te describe mejor?",
+      "left": {
+        "label": "Cortar Pérdidas Pronto",
+        "desc": "Reconocer el fallo rápido, detener la fuga y seguir adelante.",
+        "risk": -1,
+        "patience": 1,
+        "calm": 1,
+        "rule": 1
+      },
+      "right": {
+        "label": "Pelear para Recuperarlo",
+        "desc": "Redoblar esfuerzo y recursos antes que aceptar una pérdida cerrada.",
+        "risk": 1,
+        "patience": -1,
+        "calm": -1,
+        "rule": -1
+      }
+    },
+    {
+      "id": "s5",
+      "prompt": "Un atajo ahorraría $15,000 este mes, aunque implica forzar los términos pactados con un proveedor.",
+      "left": {
+        "label": "Respetar el Acuerdo",
+        "desc": "Pagar el monto completo: la reputación y las reglas van primero.",
+        "risk": 0,
+        "patience": 1,
+        "calm": 1,
+        "rule": 1
+      },
+      "right": {
+        "label": "Usar la Salida Legal",
+        "desc": "Proteger primero nuestra liquidez y renegociar la relación después.",
+        "risk": 1,
+        "patience": -1,
+        "calm": 0,
+        "rule": -1
+      }
+    },
+    {
+      "id": "s6",
+      "prompt": "Las ventas superan el pronóstico en un 40% durante dos meses consecutivos.",
+      "left": {
+        "label": "Guardar el Excedente",
+        "desc": "Engrosar el fondo de emergencia antes de sumar costos fijos.",
+        "risk": -1,
+        "patience": 1,
+        "calm": 1,
+        "rule": 1
+      },
+      "right": {
+        "label": "Pisar el Acelerador",
+        "desc": "Contratar rápido y ampliar inventario mientras el mercado responde.",
+        "risk": 1,
+        "patience": -1,
+        "calm": 0,
+        "rule": 0
+      }
+    }
+  ],
+  "DEAL_BANK": [
+    {
+      "id": "m1",
+      "type": "mixed",
+      "title": "Prueba de Nuevo Canal Comercial",
+      "safe": 0,
+      "high": 30,
+      "low": -25,
+      "p": 0.5
+    },
+    {
+      "id": "m2",
+      "type": "mixed",
+      "title": "Patrocinio en Feria Sectorial",
+      "safe": 0,
+      "high": 40,
+      "low": -20,
+      "p": 0.5
+    },
+    {
+      "id": "m3",
+      "type": "mixed",
+      "title": "Pedido Anticipado de Inventario",
+      "safe": 0,
+      "high": 55,
+      "low": -25,
+      "p": 0.5
+    },
+    {
+      "id": "m4",
+      "type": "mixed",
+      "title": "Fuerza de Ventas por Comisión",
+      "safe": 0,
+      "high": 65,
+      "low": -20,
+      "p": 0.5
+    },
+    {
+      "id": "m5",
+      "type": "mixed",
+      "title": "Prueba de Expansión Temporal",
+      "safe": 0,
+      "high": 35,
+      "low": -30,
+      "p": 0.5
+    },
+    {
+      "id": "m6",
+      "type": "mixed",
+      "title": "Campaña Digital de Desempeño",
+      "safe": 0,
+      "high": 50,
+      "low": -30,
+      "p": 0.5
+    },
+    {
+      "id": "m7",
+      "type": "mixed",
+      "title": "Propuesta a Distribuidor Regional",
+      "safe": 0,
+      "high": 75,
+      "low": -30,
+      "p": 0.5
+    },
+    {
+      "id": "m8",
+      "type": "mixed",
+      "title": "Paquete Comercial de Temporada",
+      "safe": 0,
+      "high": 45,
+      "low": -15,
+      "p": 0.5
+    },
+    {
+      "id": "m9",
+      "type": "mixed",
+      "title": "Lanzamiento en Alianza de Marca",
+      "safe": 0,
+      "high": 80,
+      "low": -25,
+      "p": 0.5
+    },
+    {
+      "id": "m10",
+      "type": "mixed",
+      "title": "Campaña Directa de Referidos",
+      "safe": 0,
+      "high": 28,
+      "low": -18,
+      "p": 0.5
+    },
+    {
+      "id": "g1",
+      "type": "gain",
+      "title": "Estructura de Precios a Clientes",
+      "safe": 22,
+      "high": 50,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g2",
+      "type": "gain",
+      "title": "Tarifa Fija vs. Participación de Utilidad",
+      "safe": 26,
+      "high": 50,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g3",
+      "type": "gain",
+      "title": "Iguala Anual vs. Bono por Meta",
+      "safe": 18,
+      "high": 50,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g4",
+      "type": "gain",
+      "title": "Pedido Seguro vs. Licitación Grande",
+      "safe": 32,
+      "high": 70,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g5",
+      "type": "gain",
+      "title": "Margen Garantizado vs. Potencial Variable",
+      "safe": 38,
+      "high": 70,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g6",
+      "type": "gain",
+      "title": "Licencia Segura vs. Lanzamiento Propio",
+      "safe": 28,
+      "high": 70,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g7",
+      "type": "gain",
+      "title": "Acuerdo Mayorista Garantizado",
+      "safe": 42,
+      "high": 90,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g8",
+      "type": "gain",
+      "title": "Rotación Rápida vs. Margen Alto",
+      "safe": 50,
+      "high": 90,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g9",
+      "type": "gain",
+      "title": "Renovación de Contrato Local",
+      "safe": 15,
+      "high": 40,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "g10",
+      "type": "gain",
+      "title": "Paquete Escalonado de Venta Cruzada",
+      "safe": 24,
+      "high": 40,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "l1",
+      "type": "loss",
+      "title": "Resolución por Lote Defectuoso",
+      "safe": -22,
+      "high": 0,
+      "low": -50,
+      "p": 0.5
+    },
+    {
+      "id": "l2",
+      "type": "loss",
+      "title": "Rescisión de Renta vs. Renegociación",
+      "safe": -28,
+      "high": 0,
+      "low": -50,
+      "p": 0.5
+    },
+    {
+      "id": "l3",
+      "type": "loss",
+      "title": "Disputa Comercial con Proveedor",
+      "safe": -18,
+      "high": 0,
+      "low": -50,
+      "p": 0.5
+    },
+    {
+      "id": "l4",
+      "type": "loss",
+      "title": "Recargo Fiscal o Multa Pendiente",
+      "safe": -32,
+      "high": 0,
+      "low": -70,
+      "p": 0.5
+    },
+    {
+      "id": "l5",
+      "type": "loss",
+      "title": "Impacto por Pedido Cancelado",
+      "safe": -40,
+      "high": 0,
+      "low": -70,
+      "p": 0.5
+    },
+    {
+      "id": "l6",
+      "type": "loss",
+      "title": "Reparación de Equipo vs. Riesgo de Falla",
+      "safe": -26,
+      "high": 0,
+      "low": -70,
+      "p": 0.5
+    },
+    {
+      "id": "l7",
+      "type": "loss",
+      "title": "Liquidación de Inventario Lento",
+      "safe": -38,
+      "high": 0,
+      "low": -80,
+      "p": 0.5
+    },
+    {
+      "id": "l8",
+      "type": "loss",
+      "title": "Negociación de Reembolso a Cliente",
+      "safe": -46,
+      "high": 0,
+      "low": -80,
+      "p": 0.5
+    },
+    {
+      "id": "l9",
+      "type": "loss",
+      "title": "Penalización por Retraso de Envío",
+      "safe": -15,
+      "high": 0,
+      "low": -36,
+      "p": 0.5
+    },
+    {
+      "id": "l10",
+      "type": "loss",
+      "title": "Acuerdo de Salida de Contrato",
+      "safe": -20,
+      "high": 0,
+      "low": -36,
+      "p": 0.5
+    }
+  ],
+  "FRAMING_TRAPS": [
+    {
+      "id": "trap1",
+      "type": "trap",
+      "trapGroup": "A",
+      "title": "Asignación de Reserva Operativa (Marco A)",
+      "story": "Tienes $40,000 apartados para enfrentar un contratiempo operativo.",
+      "safeLabel": "Conservar $20,000 seguros",
+      "riskyLabel": "50% conservar los $40,000 / 50% perder los $40,000",
+      "safe": 20,
+      "high": 40,
+      "low": 0,
+      "p": 0.5
+    },
+    {
+      "id": "trap2",
+      "type": "trap",
+      "trapGroup": "B",
+      "title": "Cierre de Sobrecosto de Proyecto (Marco B)",
+      "story": "Un sobrecosto amenaza $40,000 de tu reserva operativa.",
+      "safeLabel": "Aceptar una pérdida segura de $20,000",
+      "riskyLabel": "50% perder $0 / 50% perder los $40,000 completos",
+      "safe": -20,
+      "high": 0,
+      "low": -40,
+      "p": 0.5
+    }
+  ],
+  "WEATHER_MONTHS": [
+    {
+      "m": 1,
+      "season": "Temporada Alta",
+      "code": "BUSY",
+      "clipKey": "season_busy",
+      "growthRet": 0.16,
+      "coreRet": 0.06,
+      "shock": 0,
+      "headline": "Las recomendaciones traen un flujo sólido de pedidos nuevos."
+    },
+    {
+      "m": 2,
+      "season": "Temporada Alta",
+      "code": "BUSY",
+      "growthRet": 0.2,
+      "coreRet": 0.07,
+      "shock": 0,
+      "headline": "La demanda se acelera; los proveedores ofrecen descuentos por volumen."
+    },
+    {
+      "m": 3,
+      "season": "Temporada Alta",
+      "code": "BUSY",
+      "postExec": "m3_deadlock",
+      "growthRet": 0.14,
+      "coreRet": 0.05,
+      "shock": 0,
+      "headline": "Márgenes sanos y primer desacuerdo serio sobre precios entre socios."
+    },
+    {
+      "m": 4,
+      "season": "Temporada Alta",
+      "code": "BUSY",
+      "growthRet": 0.18,
+      "coreRet": 0.06,
+      "shock": 0,
+      "headline": "Mejor trimestre hasta ahora: el flujo de efectivo entra con estabilidad."
+    },
+    {
+      "m": 5,
+      "season": "Temporada Baja",
+      "code": "SLOW",
+      "clipKey": "season_slow",
+      "growthRet": -0.04,
+      "coreRet": 0.02,
+      "shock": 0,
+      "headline": "Llega la desaceleración: los clientes posponen decisiones de compra."
+    },
+    {
+      "m": 6,
+      "season": "Temporada Baja",
+      "code": "SLOW",
+      "postExec": "m6_effort",
+      "growthRet": -0.07,
+      "coreRet": 0.01,
+      "shock": 0,
+      "headline": "Suben los costos de adquisición mientras la presión pone a prueba el reparto de esfuerzo."
+    },
+    {
+      "m": 7,
+      "season": "Temporada Baja",
+      "code": "SLOW",
+      "growthRet": 0.02,
+      "coreRet": 0.01,
+      "shock": 0,
+      "headline": "Mes de resistencia operativa: trabajo constante con excedente mínimo."
+    },
+    {
+      "m": 8,
+      "season": "Temporada Baja",
+      "code": "SLOW",
+      "growthRet": -0.06,
+      "coreRet": 0,
+      "shock": 0,
+      "headline": "Un competidor recorta precios y tus márgenes se comprimen."
+    },
+    {
+      "m": 9,
+      "season": "Tormenta Súbita",
+      "code": "STORM",
+      "clipKey": "m9_storm",
+      "growthRet": -0.32,
+      "coreRet": -0.08,
+      "shock": -0.38,
+      "headline": "ALERTA DE TORMENTA: Tu cliente principal incumple y cancela: golpe inmediato del -38% sobre el capital operativo."
+    },
+    {
+      "m": 10,
+      "season": "Tormenta Súbita",
+      "code": "STORM",
+      "growthRet": -0.18,
+      "coreRet": -0.04,
+      "shock": 0,
+      "hasComplianceMemo": true,
+      "headline": "Réplica de liquidez: los proveedores exigen pago acelerado mientras el saldo cae."
+    },
+    {
+      "m": 11,
+      "season": "Prueba de Recuperación",
+      "code": "STORM",
+      "clipKey": "season_recovery",
+      "growthRet": 0.1,
+      "coreRet": 0.03,
+      "shock": 0,
+      "headline": "Aparecen señales iniciales de recuperación, pero las reservas siguen golpeadas."
+    },
+    {
+      "m": 12,
+      "season": "Cierre Estratégico",
+      "code": "RECOVERY",
+      "postExec": "m12_offer_fork",
+      "growthRet": 0.15,
+      "coreRet": 0.05,
+      "shock": 0,
+      "headline": "Último mes del año: inversionistas y compradores estratégicos tocan a la puerta."
+    }
+  ]
+}

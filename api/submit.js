@@ -18,6 +18,7 @@ const { scoreVocac } = require("./score-vocac");
 const { scoreMatch } = require("./score-match");
 const { scoreMatchCapas } = require("./score-match-capas");
 const { scoreMatchVer3 } = require("./score-match-ver3");
+const { scorePlay } = require("./score-play");
 
 function msg(key, lang) {
   const en = normalizeIdioma(lang) === "EN";
@@ -215,6 +216,24 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ error: scored.error || fallback });
       }
       resultados = scored.resultados;
+    } else if (evalKey === "ADPLAY" && responses && (Array.isArray(responses.styleAnswers) || Array.isArray(responses.dealLogs) || Array.isArray(responses.monthLogs))) {
+      const analysis = scorePlay(responses, uiLang);
+      resultados = {
+        ...(resultados || {}),
+        producto: "ADPLAY",
+        idioma: uiLang,
+        profileCode: analysis.profileCode,
+        styleId: analysis.styleId,
+        styleName: analysis.styleName,
+        role: analysis.role,
+        skin: analysis.skin,
+        gauges: analysis.gauges,
+        groundRules: analysis.groundRules,
+        execProfile: analysis.execProfile,
+        econometrics: analysis.econometrics,
+        styleSummary: analysis.styleSummary,
+        endingClipKey: analysis.endingClipKey,
+      };
     }
 
     const nombrePila = snapshot.nombre ? String(snapshot.nombre).trim() : null;
@@ -262,7 +281,7 @@ module.exports = async function handler(req, res) {
       );
     `;
 
-    return res.status(200).json({ ok: true });
+    return res.status(200).json(evalKey === "ADPLAY" ? { ok: true, resultados: resultadosOut } : { ok: true });
   } catch (err) {
     console.error("SUBMIT ERROR:", err);
     return res.status(500).json({ error: msg("save_error", uiLangEarly), detail: err.message });
