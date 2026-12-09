@@ -1064,10 +1064,14 @@ function scorePlay(responses, lang) {
   const monthLogs = Array.isArray(r.monthLogs) ? r.monthLogs : [];
   const execLogs = hydrateExecLogs(r.execLogs || {}, bank);
   let post = eng.buildPriorFromStyle(styleAnswers);
+  // Client updates the posterior only for non-trap deals, using the full bank deal object.
+  // dealLogs only store { id, type, choseRisky, rtMs, ... }, so hydrate the deal from DEAL_BANK by id.
+  const bankDeals = Array.isArray(bank.DEAL_BANK) ? bank.DEAL_BANK : [];
   for (const d of dealLogs) {
-    if (d && d.type !== 'trap' && d.gain != null && d.loss != null) {
-      post = eng.updatePosterior(post, d, Boolean(d.choseRisky));
-    }
+    if (!d || d.type === 'trap') continue;
+    const bankDeal = bankDeals.find((x) => x.id === d.id);
+    if (!bankDeal || bankDeal.type === 'trap') continue;
+    post = eng.updatePosterior(post, bankDeal, Boolean(d.choseRisky));
   }
   return eng.computeFullAnalysis({
     name: r.partnerName || 'Founder',
