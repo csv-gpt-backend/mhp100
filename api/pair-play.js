@@ -174,6 +174,7 @@ function profilePayload(attempt) {
     execProfile: resultados.execProfile || null,
     econometrics: resultados.econometrics || null,
     styleSummary: resultados.styleSummary || null,
+    gauges: Array.isArray(resultados.gauges) ? resultados.gauges : null,
   };
 }
 
